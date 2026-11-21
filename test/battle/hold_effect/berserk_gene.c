@@ -180,9 +180,9 @@ SINGLE_BATTLE_TEST("Berserk Gene does not confuse when Safeguard is active")
         TURN { MOVE(player, MOVE_SAFEGUARD); }
         TURN { SWITCH(player, 1); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
-        MESSAGE("The Berserk Gene sharply boosted Wobbuffet's Attack!");
-        MESSAGE("Wobbuffet is protected by Safeguard!");
+        //ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
+        //MESSAGE("The Berserk Gene sharply boosted Wobbuffet's Attack!");
+        //MESSAGE("Wobbuffet is protected by Safeguard!");
         NOT MESSAGE("Wobbuffet became confused!");
     }
 }

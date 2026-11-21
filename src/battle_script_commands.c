@@ -1590,7 +1590,8 @@ void StealTargetItem(enum BattlerId battlerStealer, enum BattlerId itemBattler, 
     {
         gLastUsedItem = gBattleMons[itemBattler].items[slot];
         gBattleMons[itemBattler].items[slot] = ITEM_NONE;
-        gBattleMons[itemBattler].item = ITEM_NONE;
+        if (slot == 0) // redundancy for vanilla tests (Multi)
+            gBattleMons[itemBattler].item = ITEM_NONE;
     }
     
     if (GetConfig(B_STEAL_WILD_ITEMS) >= GEN_9
@@ -1604,7 +1605,8 @@ void StealTargetItem(enum BattlerId battlerStealer, enum BattlerId itemBattler, 
     {
         RecordItemEffectBattle(battlerStealer, GetItemHoldEffect(gLastUsedItem));
         gBattleMons[battlerStealer].items[slot] = gLastUsedItem;
-
+        if (slot == 0) // redundancy for vanilla tests (Multi)
+            gBattleMons[battlerStealer].item = gLastUsedItem;
         gBattleMons[battlerStealer].volatiles.unburdenActive = FALSE;
         BtlController_EmitSetMonData(battlerStealer, B_COMM_TO_CONTROLLER, REQUEST_HELDITEM_BATTLE + slot, 0, sizeof(gLastUsedItem), &gLastUsedItem); // set attacker item
         MarkBattlerForControllerExec(battlerStealer);
@@ -6916,7 +6918,10 @@ static void Cmd_recoverbasedonsunlight(void)
 
         SetHealAmount(gBattlerAttacker, recoverAmount);
         if (isAffectedByMegaSol)
+        {
+            PushTraitStack(gBattlerAttacker, ABILITY_MEGA_SOL);
             gBattlescriptCurrInstr = BattleScript_MegaSolActivatesHealing;
+        }
         else
             gBattlescriptCurrInstr = cmd->nextInstr;
     }
@@ -7165,6 +7170,7 @@ static void Cmd_tryswapitems(void)
             gBattlescriptCurrInstr = BattleScript_StickyHoldActivates;
             gBattlerAbility = gBattlerTarget;
             gLastUsedAbility = gBattleMons[gBattlerTarget].ability;
+            PushTraitStack(gBattlerTarget, ABILITY_STICKY_HOLD);
             RecordAbilityBattle(gBattlerTarget, ABILITY_STICKY_HOLD);
         }
         // took a while, but all checks passed and items can be safely swapped
@@ -12213,7 +12219,7 @@ void BS_TryToClearPrimalWeather(void)
         if (((BattlerHasTrait(i, ABILITY_DESOLATE_LAND) && gBattleWeather & B_WEATHER_SUN_PRIMAL)
          || (BattlerHasTrait(i, ABILITY_PRIMORDIAL_SEA) && gBattleWeather & B_WEATHER_RAIN_PRIMAL)
          || (BattlerHasTrait(i, ABILITY_DELTA_STREAM) && gBattleWeather & B_WEATHER_STRONG_WINDS))
-            && IsBattlerAlive(i))
+        && IsBattlerAlive(i))
             shouldNotClear = TRUE;
     }
     if (gBattleWeather & B_WEATHER_SUN_PRIMAL && !shouldNotClear)
@@ -12236,17 +12242,31 @@ void BS_TryToClearPrimalWeather(void)
 
 void BS_TryEndNeutralizingGas(void)
 {
-    NATIVE_ARGS();
-    if (gSpecialStatuses[gBattlerTarget].neutralizingGasRemoved)
+    NATIVE_ARGS(u8 battler);
+    enum BattlerId battler = GetBattlerForBattleScript(cmd->battler);
+
+    if (gSpecialStatuses[battler].neutralizingGasRemoved)
     {
-        gSpecialStatuses[gBattlerTarget].neutralizingGasRemoved = FALSE;
-        gBattleMons[gBattlerTarget].volatiles.neutralizingGas = FALSE;
-        if (!IsNeutralizingGasOnField())
+        if (gBattleMons[battler].volatiles.neutralizingGas)
         {
-            BattleScriptPush(cmd->nextInstr);
-            gBattlescriptCurrInstr = BattleScript_NeutralizingGasExits;
-            return;
+            gBattleMons[battler].volatiles.neutralizingGas = FALSE;
+            if (!IsNeutralizingGasOnField())
+            {
+                // Other Abilities resume before this battler gains its replacement
+                // so we have to keep the old Ability during their effects and restore the
+                // new one when this command resumes, before its switch-in effects run.
+                gBattleMons[battler].ability = ABILITY_NEUTRALIZING_GAS;
+                BattleScriptPush(gBattlescriptCurrInstr);
+                gBattlescriptCurrInstr = BattleScript_NeutralizingGasExits;
+                return;
+            }
         }
+        else if (!gBattleMons[battler].volatiles.gastroAcid)
+        {
+            gBattleMons[battler].ability = gBattleMons[battler].volatiles.overwrittenAbility;
+        }
+
+        gSpecialStatuses[battler].neutralizingGasRemoved = FALSE;
     }
 
     gBattlescriptCurrInstr = cmd->nextInstr;

@@ -121,6 +121,7 @@ static void HandleSetEffectAbsorb(struct BattleCalcValues *cv, struct SetEffect 
         {
             SetPassiveDamageAmount(cv->battlerAtk, healAmount);
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_ABSORB_OOZE;
+           // PushTraitStack(cv->battlerDef, ABILITY_LIQUID_OOZE);
             BattleScriptPush(se->script);
             gBattlescriptCurrInstr = BattleScript_EffectAbsorbLiquidOoze;
         }
@@ -687,6 +688,7 @@ static void HandleSetEffectPsychicNoise(struct BattleCalcValues *cv, struct SetE
     if (battler)
     {
         gBattlerAbility = battler - 1;
+        PushTraitStack(gBattlerAbility, ABILITY_AROMA_VEIL);
         BattleScriptPush(se->script);
         gBattlescriptCurrInstr = BattleScript_AromaVeilProtectsRet;
     }
@@ -985,7 +987,7 @@ static void HandleSetEffectWeather(struct BattleCalcValues *cv, struct SetEffect
     default:
         break;
     }
-    if (TryChangeBattleWeather(cv->battlerAtk, weather, ABILITY_NONE) == WEATHER_FAILURE_SUCCESS)
+    if (TryChangeBattleWeather(cv->battlerAtk, weather, FALSE) == WEATHER_FAILURE_SUCCESS)
     {
         gBattleCommunication[MULTISTRING_CHOOSER] = msg;
         BattleScriptPush(se->script);
@@ -1276,6 +1278,7 @@ static void HandleSetEffectBreakScreen(struct BattleCalcValues *cv, struct SetEf
 
         if (!failed)
         {
+            gBattleCommunication[MULTISTRING_CHOOSER] = 0;
             if (gSideTimers[side].reflectTimer)
                 gBattleCommunication[MULTISTRING_CHOOSER] |= 1 << 0;
             if (gSideTimers[side].lightscreenTimer)
@@ -1283,6 +1286,9 @@ static void HandleSetEffectBreakScreen(struct BattleCalcValues *cv, struct SetEf
             if (gSideTimers[side].auroraVeilTimer)
                 gBattleCommunication[MULTISTRING_CHOOSER] |= 1 << 2;
 
+            gSideTimers[side].reflectTimer = 0;
+            gSideTimers[side].lightscreenTimer = 0;
+            gSideTimers[side].auroraVeilTimer = 0;
             gSideStatuses[side] &= ~SIDE_STATUS_SCREEN_ANY;
             gBattleScripting.animTurn = 1;
             gBattleScripting.animTargetsHit = 1;

@@ -128,7 +128,7 @@ WILD_BATTLE_TEST("Thief and Covet steal target's held item and it's added to Bag
     }
 }
 
-SINGLE_BATTLE_TEST("Thief and Covet can't steal target's held item if user faints before")
+SINGLE_BATTLE_TEST("Thief and Covet can't steal target's held item if user faints before (Gen9)")
 {
     enum Move move;
     PARAMETRIZE { move = MOVE_THIEF; }

@@ -408,6 +408,9 @@ BattleScript_EffectDoodle_AfterCopy:
 	recordability BS_ATTACKER
 	printstring STRINGID_PKMNCOPIEDFOE
 	waitmessage B_WAIT_TIME_LONG
+	tryendneutralizinggas BS_ATTACKER
+	trytoclearprimalweather
+	call BattleScript_TryRevertWeatherform
 	switchinabilities BS_ATTACKER
 	jumpifbyte CMP_NOT_EQUAL, gBattleCommunication, 0x0, BattleScript_EffectDoodleMoveEnd
 	addbyte gBattleCommunication, 1
@@ -1192,13 +1195,13 @@ BattleScript_EffectEntrainment::
 	tryentrainment BattleScript_ButItFailed
 	attackanimation
 	waitanimation
-	switchinabilities BS_TARGET
 	printstring STRINGID_PKMNACQUIREDABILITY
 	waitmessage B_WAIT_TIME_LONG
+	tryendneutralizinggas
 	trytoclearprimalweather
 	call BattleScript_TryRevertWeatherform
 	flushtextbox
-	tryendneutralizinggas
+	switchinabilities BS_TARGET
 	goto BattleScript_MoveEnd
 
 BattleScript_EffectLuckyChant::
@@ -1277,6 +1280,7 @@ BattleScript_EffectOverwriteAbility::
 	call BattleScript_TryRevertWeatherform
 	flushtextbox
 	tryendneutralizinggas
+	switchinabilities BS_TARGET
 	goto BattleScript_MoveEnd
 
 BattleScript_EffectPowerSplit::
@@ -2632,6 +2636,9 @@ BattleScript_EffectRolePlay::
 	recordability BS_ATTACKER
 	printstring STRINGID_PKMNCOPIEDFOE
 	waitmessage B_WAIT_TIME_LONG
+	tryendneutralizinggas BS_ATTACKER
+	trytoclearprimalweather
+	call BattleScript_TryRevertWeatherform
 	switchinabilities BS_ATTACKER
 	goto BattleScript_MoveEnd
 
@@ -3421,7 +3428,6 @@ BattleScript_SafeguardEnds::
 
 BattleScript_LeechSeedTurnDrainLiquidOoze::
 	call BattleScript_LeechSeedTurnDrain
-	pushtraitstack BS_ATTACKER ABILITY_LIQUID_OOZE
 	call BattleScript_AbilityPopUp
 	copybyte gEffectBattler, gBattlerAttacker @gEffectBattler is overwritten so general usage not possible
 	jumpifability BS_EFFECT_BATTLER, ABILITY_MAGIC_GUARD, BattleScript_LeechSeedTurnDrainHealBlockRet
@@ -5204,7 +5210,7 @@ BattleScript_MummyCalled::
 	trytoclearprimalweather
 	call BattleScript_TryRevertWeatherform
 	flushtextbox
-	tryendneutralizinggas
+	tryendneutralizinggas BS_ATTACKER
 	return
 
 BattleScript_WanderingSpiritActivates::
@@ -5381,18 +5387,10 @@ BattleScript_CuriousMedicineActivates::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
-BattleScript_HurtAttacker:
-	healthbarupdate BS_ATTACKER
-	datahpupdate BS_ATTACKER, ASSURANCE_DOUBLE
-	printfromtable B_MSG_HURT
-	waitmessage B_WAIT_TIME_LONG
-	tryfaintmon BS_ATTACKER
-	return
-
 BattleScript_HurtAttackerItem:
 	healthbarupdate BS_ATTACKER
 	datahpupdate BS_ATTACKER, ASSURANCE_DOUBLE
-	printfromtable B_MSG_HURT_BY_ITEM
+	printstring STRINGID_PKMNHURTSWITHITEM
 	waitmessage B_WAIT_TIME_LONG
 	tryfaintmon BS_ATTACKER
 	return
@@ -5644,8 +5642,6 @@ BattleScript_MentalHerbCuresTaunt:
 BattleScript_WhiteHerbRet::
 	call BattleScript_ItemPopUp_ScriptingNoFlush
 	playanimation BS_SCRIPTING, B_ANIM_HELD_ITEM_EFFECT
-	jumpifholdeffect BS_SCRIPTING, HOLD_EFFECT_WHITE_HERB, BattleScript_WhiteHerb_Last
-	BattleScript_WhiteHerb_Last:
 	printstring STRINGID_PKMNSITEMRESTOREDSTATUS
 	waitmessage B_WAIT_TIME_LONG
 	removeitemwitheffect BS_SCRIPTING HOLD_EFFECT_NONE @ gLastUsedItem

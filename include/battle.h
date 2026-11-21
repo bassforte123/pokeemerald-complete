@@ -1043,6 +1043,7 @@ extern s32 gBideDmg[MAX_BATTLERS_COUNT];
 extern enum Item gLastUsedItem;
 extern u8 gLastItemSlot; //For random item slot selection that should match another random selection (Multi)
 extern enum Ability gLastUsedAbility;
+extern bool8 gNoAbility; // For times when an ability is not used (Multi)
 extern enum Ability gDisplayAbility;
 extern enum Ability gDisplayAbility2;
 extern enum BattlerId gDisplayBattler;

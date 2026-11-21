@@ -2329,9 +2329,9 @@ static void SetPossibleNewSmartTarget(u32 move)
         gBattlerTarget = partner;
 }
 
-static void SetRandomMultiHitCounter(enum HoldEffect holdEffect)
+static void SetRandomMultiHitCounter(enum BattlerId battler)
 {
-    if (holdEffect == HOLD_EFFECT_LOADED_DICE)
+    if (BattlerHasHoldItemEffect(battler, HOLD_EFFECT_LOADED_DICE, TRUE))
         gMultiHitCounter = RandomUniform(RNG_LOADED_DICE, 4, 5);
     else if (GetConfig(B_MULTI_HIT_CHANCE) >= GEN_5)
         gMultiHitCounter = RandomWeighted(RNG_HITS, 0, 0, 7, 7, 3, 3); // 35%: 2 hits, 35%: 3 hits, 15% 4 hits, 15% 5 hits.
@@ -2360,7 +2360,7 @@ static enum CancelerResult CancelerMultihitMoves(struct BattleCalcValues *cv)
         }
         else
         {
-            SetRandomMultiHitCounter(cv->holdEffects[cv->battlerAtk]);
+            SetRandomMultiHitCounter(cv->battlerAtk);
         }
 
         PREPARE_BYTE_NUMBER_BUFFER(gBattleScripting.multihitString, 1, 0)
@@ -2368,7 +2368,7 @@ static enum CancelerResult CancelerMultihitMoves(struct BattleCalcValues *cv)
     else if (GetMoveStrikeCount(cv->move) > 1)
     {
         if (GetMoveEffect(cv->move) == EFFECT_POPULATION_BOMB
-         && cv->holdEffects[cv->battlerAtk] == HOLD_EFFECT_LOADED_DICE
+         && BattlerHasHoldItemEffect(cv->battlerAtk, HOLD_EFFECT_LOADED_DICE, TRUE)
          && !BattlerHasTrait(cv->battlerAtk, ABILITY_SKILL_LINK))
         {
             gMultiHitCounter = RandomUniform(RNG_LOADED_DICE, 4, 10);
@@ -3354,6 +3354,7 @@ static enum MoveEndResult MoveEndAbsorb(struct BattleCalcValues *cv)
                 SetPassiveDamageAmount(cv->battlerAtk, healAmount);
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_ABSORB_OOZE;
                 gBattlerAbility = gBattleScripting.battler = cv->battlerDef;
+                PushTraitStack(cv->battlerDef, ABILITY_LIQUID_OOZE);
                 BattleScriptCall(BattleScript_EffectAbsorbLiquidOoze);
                 result = MOVEEND_RESULT_RUN_SCRIPT;
             }
@@ -4273,7 +4274,6 @@ static enum MoveEndResult MoveEndMoveBlock(struct BattleCalcValues *cv)
         {
             if (gBattleMons[battlerDef].items[i] != ITEM_NONE
              && IsBattlerTurnDamaged(battlerDef, EXCLUDING_SUBSTITUTES)
-             && IsBattlerAlive(cv->battlerAtk)
              && !(B_KNOCK_OFF_REMOVAL >= GEN_5 && side == B_SIDE_PLAYER && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
              && !DoesSubstituteBlockMove(cv->battlerAtk, battlerDef, cv->move)
              && CanBattlerGetOrLoseItem(battlerDef, cv->battlerAtk, gBattleMons[battlerDef].items[i])
@@ -4362,7 +4362,7 @@ static enum MoveEndResult MoveEndMoveBlock(struct BattleCalcValues *cv)
             if (IsBattlerTurnDamaged(battlerDef, EXCLUDING_SUBSTITUTES)
                 && gBattleMons[cv->battlerAtk].items[i] == ITEM_NONE
                 && gBattleMons[battlerDef].items[i] != ITEM_NONE
-                && (IsBattlerAlive(cv->battlerAtk) && !(GetConfig(B_FAINT_MOVE_EFFECT_TIMING) < GEN_CHAMPIONS))
+                && (IsBattlerAlive(cv->battlerAtk) || !(GetConfig(B_FAINT_MOVE_EFFECT_TIMING) < GEN_CHAMPIONS))
                 && CanStealItem(cv->battlerAtk, battlerDef, gBattleMons[battlerDef].items[i]))
             {
                 if (targetableSlots[0] != MAX_MON_ITEMS)
@@ -4375,7 +4375,6 @@ static enum MoveEndResult MoveEndMoveBlock(struct BattleCalcValues *cv)
             result = MOVEEND_RESULT_CONTINUE;
         else if (BattlerHasTrait(battlerDef, ABILITY_STICKY_HOLD))
         {
-            PushTraitStack(battlerDef, ABILITY_STICKY_HOLD);
             BattleScriptCall(BattleScript_StickyHoldActivatesRet);
             gBattlerAbility = battlerDef;
             gLastUsedAbility = ABILITY_STICKY_HOLD;
@@ -4396,7 +4395,7 @@ static enum MoveEndResult MoveEndMoveBlock(struct BattleCalcValues *cv)
 
                 gEffectBattler = cv->battlerDef;
                 if (IsBattlerAlive(cv->battlerAtk))
-                BattleScriptCall(BattleScript_ItemSteal);
+                    BattleScriptCall(BattleScript_ItemSteal);
                 else
                     BattleScriptCall(BattleScript_ItemStealNoAnim);
 
@@ -4983,6 +4982,8 @@ static enum MoveEndResult MoveEndPickpocket(struct BattleCalcValues *cv)
                 }
                 else
                 {
+                    PushTraitStack(cv->battlerAtk, ABILITY_STICKY_HOLD);
+                    PushTraitStack(battlerDef, ABILITY_PICKPOCKET);
                     BattleScriptCall(BattleScript_PickpocketPrevented);
                 }
                 result = MOVEEND_RESULT_RUN_SCRIPT;

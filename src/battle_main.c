@@ -168,6 +168,7 @@ EWRAM_DATA s32 gBideDmg[MAX_BATTLERS_COUNT] = {0};
 EWRAM_DATA enum Item gLastUsedItem = ITEM_NONE;
 EWRAM_DATA u8 gLastItemSlot = 0;
 EWRAM_DATA enum Ability gLastUsedAbility = ABILITY_NONE;
+EWRAM_DATA bool8 gNoAbility = FALSE; // For times when an ability is not used (Multi)
 EWRAM_DATA enum Ability gDisplayAbility = 0;
 EWRAM_DATA enum Ability gDisplayAbility2 = 0;
 EWRAM_DATA enum BattlerId gDisplayBattler = 0;
@@ -1792,19 +1793,6 @@ void CB2_QuitRecordedBattle(void)
         FreeAllWindowBuffers();
         SetMainCallback2(gMain.savedCallback);
     }
-}
-
-void ModifyPersonalityForNature(u32 *personality, u32 newNature)
-{
-    u32 nature = GetNatureFromPersonality(*personality);
-    s32 diff = abs((s32)nature - (s32)newNature);
-    s32 sign = (nature > newNature) ? 1 : -1;
-    if (diff > NUM_NATURES / 2)
-    {
-        diff = NUM_NATURES - diff;
-        sign *= -1;
-    }
-    *personality -= (diff * sign);
 }
 
 void VBlankCB_Battle(void)
@@ -3575,7 +3563,6 @@ static void TryDoEventsBeforeFirstTurn(void)
             gChosenActionByBattler[battler] = B_ACTION_NONE;
             gChosenMoveByBattler[battler] = MOVE_NONE;
         }
-        
         TurnValuesCleanUp(FALSE);
         memset(&gSpecialStatuses, 0, sizeof(gSpecialStatuses));
         memset(gQueuedStatBoosts, 0, sizeof(gQueuedStatBoosts));
@@ -3834,8 +3821,6 @@ enum
 static void HandleTurnActionSelectionState(void)
 {
     s32 i;
-
-    gAiLogicData->reverseBattlerLogicOrder = RandomPercentage(RNG_AI_REVERSE_BATTLER_LOGIC_ORDER, GetConfig(AI_REVERSE_BATTLER_LOGIC_ORDER_CHANCE)) && IsDoubleBattle();
 
     gBattleCommunication[ACTIONS_CONFIRMED_COUNT] = 0;
     for (enum BattlerId battlerIndex = 0; battlerIndex < gBattlersCount; battlerIndex++)

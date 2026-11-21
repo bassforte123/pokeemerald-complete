@@ -340,25 +340,29 @@ static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Hazards hazardTy
             clearedToxicSpikes = TRUE;
             effect = TRUE;
         }
-        else if (IsBattlerAffectedByHazards(battler, TRUE)
-              && CanBePoisoned(battler, battler))
+        else if (IsBattlerAffectedByHazards(battler, TRUE))
         {
-            gBattleScripting.battler = battler;
-            BattleScriptPushCursor();
-            if (gSideTimers[GetBattlerSide(battler)].toxicSpikesAmount >= 2)
+            gNoAbility = TRUE;
+            if (CanBePoisoned(battler, battler))
             {
-                gBattlescriptCurrInstr = BattleScript_ToxicSpikesBadlyPoisoned;
-                gBattleMons[battler].status1 |= STATUS1_TOXIC_POISON;
-            }
-            else
-            {
-                gBattlescriptCurrInstr = BattleScript_ToxicSpikesPoisoned;
-                gBattleMons[battler].status1 |= STATUS1_POISON;
-            }
+                gBattleScripting.battler = battler;
+                BattleScriptPushCursor();
+                if (gSideTimers[GetBattlerSide(battler)].toxicSpikesAmount >= 2)
+                {
+                    gBattlescriptCurrInstr = BattleScript_ToxicSpikesBadlyPoisoned;
+                    gBattleMons[battler].status1 |= STATUS1_TOXIC_POISON;
+                }
+                else
+                {
+                    gBattlescriptCurrInstr = BattleScript_ToxicSpikesPoisoned;
+                    gBattleMons[battler].status1 |= STATUS1_POISON;
+                }
 
-            BtlController_EmitSetMonData(battler, B_COMM_TO_CONTROLLER, REQUEST_STATUS_BATTLE, 0, sizeof(gBattleMons[battler].status1), &gBattleMons[battler].status1);
-            MarkBattlerForControllerExec(battler);
-            effect = TRUE;
+                BtlController_EmitSetMonData(battler, B_COMM_TO_CONTROLLER, REQUEST_STATUS_BATTLE, 0, sizeof(gBattleMons[battler].status1), &gBattleMons[battler].status1);
+                MarkBattlerForControllerExec(battler);
+                effect = TRUE;
+            }
+            gNoAbility = FALSE;
         }
         break;
     case HAZARDS_STEALTH_ROCK:

@@ -2080,9 +2080,11 @@ enum WeatherFailure TryChangeBattleWeather(enum BattlerId battler, u32 battleWea
         return WEATHER_FAILURE_OVERWORLD;
 
     if (gBattleWeather & B_WEATHER_PRIMAL_ANY
+        && ((viaAbility // Weather started by a non-Primal Ability
         && !SearchTraits(battlerTraits, ABILITY_DESOLATE_LAND)
         && !SearchTraits(battlerTraits, ABILITY_PRIMORDIAL_SEA)
         && !SearchTraits(battlerTraits, ABILITY_DELTA_STREAM))
+        || !viaAbility)) // Weather started by move
     {
         return WEATHER_FAILURE_PRIMAL;
     }
@@ -2715,6 +2717,7 @@ bool32 TryFieldEffects(enum FieldEffectCases caseId)
         }
         else if (gStartingStatuses.tailwindPlayer || gStartingStatuses.tailwindPlayerTemporary)
         {
+            gCurrentMove = MOVE_TAILWIND;
             effect = SetStartingSideStatus(
                         SIDE_STATUS_TAILWIND,
                         B_SIDE_PLAYER,
@@ -2726,6 +2729,7 @@ bool32 TryFieldEffects(enum FieldEffectCases caseId)
         }
         else if (gStartingStatuses.tailwindOpponent || gStartingStatuses.tailwindOpponentTemporary)
         {
+            gCurrentMove = MOVE_TAILWIND;
             effect = SetStartingSideStatus(
                         SIDE_STATUS_TAILWIND,
                         B_SIDE_OPPONENT,
@@ -3130,6 +3134,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         {
             if (gBattleStruct->overworldWeatherPresent)
             {
+                PushTraitStack(battler, ABILITY_TERAFORM_ZERO);
                 if (gFieldTimers.terrain != B_TERRAIN_NONE)
                     BattleScriptCall(BattleScript_ActivateTeraformZeroRemovesOnlyTerrain);
                 else
@@ -3373,7 +3378,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DRIZZLE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+        //    gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_RAIN))
             {
                 PushTraitStack(battler, ABILITY_DRIZZLE);
@@ -3416,7 +3421,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             if (TryChangeWeatherWithAbility(battler, GetConfig(B_SNOW_WARNING) >= GEN_9 ? BATTLE_WEATHER_SNOW : BATTLE_WEATHER_HAIL))
             {
-                PushTraitStack(battler, ABILITY_ORICHALCUM_PULSE);
+                PushTraitStack(battler, ABILITY_SNOW_WARNING);
                 effect++;
             }
         }
@@ -3494,31 +3499,32 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
          && CompareStat(battler, STAT_ATK, MAX_STAT_STAGE, CMP_LESS_THAN)
          && gSideStatuses[GetBattlerSide(battler)] & SIDE_STATUS_TAILWIND)
         {
+            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             gEffectBattler = gBattlerAbility = battler;
             effect += CommonSwitchInAbilities(battler, ABILITY_WIND_RIDER, traitCheck, BattleScript_AbilityStatChangeATK);
         }
-        if (SearchTraits(battlerTraits, ABILITY_DESOLATE_LAND)
+        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DESOLATE_LAND)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger
          && TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_SUN_PRIMAL))
         {
+            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             PushTraitStack(battler, ABILITY_DESOLATE_LAND);
-            BattleScriptCall(BattleScript_WeatherAbilityActivates);
             effect++;
         }
-        if (SearchTraits(battlerTraits, ABILITY_PRIMORDIAL_SEA)
+        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_PRIMORDIAL_SEA)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger
          && TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_RAIN_PRIMAL))
         {
+       //     gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             PushTraitStack(battler, ABILITY_PRIMORDIAL_SEA);
-            BattleScriptCall(BattleScript_WeatherAbilityActivates);
             effect++;
         }
-        if (SearchTraits(battlerTraits, ABILITY_DELTA_STREAM)
+        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DELTA_STREAM)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger
          && TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_STRONG_WINDS))
         {
+            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             PushTraitStack(battler, ABILITY_DELTA_STREAM);
-            BattleScriptCall(BattleScript_WeatherAbilityActivates);
             effect++;
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_VESSEL_OF_RUIN)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
@@ -4033,6 +4039,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             }
         }
         if (SearchTraits(battlerTraits, ABILITY_WANDERING_SPIRIT)
+         && IsBattlerAlive(gBattlerAttacker)
          && IsBattlerTurnDamaged(gBattlerTarget, EXCLUDING_SUBSTITUTES)
          && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move)
          && !(GetActiveGimmick(gBattlerTarget) == GIMMICK_DYNAMAX)
@@ -4043,13 +4050,15 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
                 // Wandering Spirit replaces your main Ability, so it generally should not be an Innate.
                 DebugPrintf("Wandering Spirit not set as main Ability");
             }
-            if (BattlerHasHoldItemEffectIgnoreAbility(gBattlerAttacker, HOLD_EFFECT_ABILITY_SHIELD, FALSE))
+            if (BattlerHasHoldItemEffectIgnoreAbility(gBattlerAttacker, HOLD_EFFECT_ABILITY_SHIELD, TRUE))
             {
                 RecordItemEffectBattle(gBattlerAttacker, HOLD_EFFECT_ABILITY_SHIELD);
+                goto ABILITYSHIELDSKIP;
             }
             if (BattlerHasHoldItemEffectIgnoreAbility(gBattlerTarget, HOLD_EFFECT_ABILITY_SHIELD, TRUE))
             {
                 RecordItemEffectBattle(gBattlerTarget, HOLD_EFFECT_ABILITY_SHIELD);
+                goto ABILITYSHIELDSKIP;
             }
 
             RemoveAbilityFlags(gBattlerAttacker);
@@ -4058,6 +4067,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             gBattleMons[gBattlerTarget].ability = gBattleMons[gBattlerTarget].volatiles.overwrittenAbility = gLastUsedAbility;
             BattleScriptCall(BattleScript_WanderingSpiritActivates);
             effect++;
+            ABILITYSHIELDSKIP:
         }
         if (SearchTraits(battlerTraits, ABILITY_ANGER_POINT)
          && gSpecialStatuses[battler].criticalHit
@@ -4411,23 +4421,11 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             effect++;
         }
         if (SearchTraits(battlerTraits, ABILITY_SAND_SPIT)
-         && !gBattleStruct->unableToUseMove
          && IsBattlerTurnDamaged(gBattlerTarget, EXCLUDING_SUBSTITUTES)
-         && !(GetWeather() & B_WEATHER_SANDSTORM && HasWeatherEffect()))
+         && TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_SANDSTORM))
         {
-            if (GetWeather() & B_WEATHER_PRIMAL_ANY && HasWeatherEffect())
-            {
-                PushTraitStack(battler, ABILITY_SAND_SPIT);
-                BattleScriptCall(BattleScript_BlockedByPrimalWeather);
-                effect++;
-            }
-            else if (TryChangeBattleWeather(battler, BATTLE_WEATHER_SANDSTORM, TRUE))
-            {
-                PushTraitStack(battler, ABILITY_SAND_SPIT);
-                gBattleScripting.battler = battler;
-                BattleScriptCall(BattleScript_WeatherAbilityActivates);
-                effect++;
-            }
+            PushTraitStack(battler, ABILITY_SAND_SPIT);
+            effect++;
         }
         if (SearchTraits(battlerTraits, ABILITY_PERISH_BODY)
          && IsBattlerTurnDamaged(gBattlerTarget, EXCLUDING_SUBSTITUTES)
@@ -4702,6 +4700,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
 
                     if (BattlerHasTrait(targetBattler, ABILITY_STICKY_HOLD))
                     {
+                        PushTraitStack(targetBattler, ABILITY_STICKY_HOLD);
                         effect = FALSE;
                         break;
                     }
@@ -4911,13 +4910,13 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             else
             {
                 for (enum BattlerId battlerDef = B_BATTLER_0; battlerDef < gBattlersCount; battlerDef++)
-            {
-                if (battler == battlerDef || BattlerHasHoldItemEffectIgnoreAbility(battlerDef, HOLD_EFFECT_ABILITY_SHIELD, TRUE))
-                    continue;
-                RemoveRuinAbilityFlags(battlerDef);
-            }
+                {
+                    if (battler == battlerDef || BattlerHasHoldItemEffectIgnoreAbility(battlerDef, HOLD_EFFECT_ABILITY_SHIELD, TRUE))
+                        continue;
+                    RemoveRuinAbilityFlags(battlerDef);
+                }
 
-            gBattleMons[battler].volatiles.neutralizingGas = TRUE;
+                gBattleMons[battler].volatiles.neutralizingGas = TRUE;
                 gBattlerAbility = battler;
                 PushTraitStack(battler, ABILITY_NEUTRALIZING_GAS);
                 BattleScriptCall(BattleScript_NeutralizingGasActivates);
@@ -5584,9 +5583,10 @@ bool32 CanSetNonVolatileStatus(enum BattlerId battlerAtk, enum BattlerId battler
             PushTraitStack(battlerDef, ABILITY_PASTEL_VEIL);
             battleScript = BattleScript_ImmunityProtected;
         }
-        else if (!BattlerHasTrait(battlerAtk, ABILITY_CORROSION) && IS_BATTLER_ANY_TYPE(battlerDef, TYPE_POISON, TYPE_STEEL))
+        else if (!(BattlerHasTrait(battlerAtk, ABILITY_CORROSION) && gNoAbility == FALSE) && IS_BATTLER_ANY_TYPE(battlerDef, TYPE_POISON, TYPE_STEEL))
         {
             battleScript = BattleScript_NotAffected;
+            gNoAbility = FALSE; //Redundancy to make sure gNoAbility is disabled after use (Multi)
         }
         break;
     case MOVE_EFFECT_PARALYSIS:
@@ -5807,7 +5807,7 @@ bool32 CanBeConfused(enum BattlerId battlerAtk, enum BattlerId effectBattler)
     // Uses an extra check for the received ability in case the AI is trying to give a status to itself and thus should know the ability already (Multi)
     if (gBattleMons[effectBattler].volatiles.confusionTimer > 0
      || IsSafeguardProtected(battlerAtk, effectBattler)
-     || IsMistyTerrainAffected(effectBattler, gFieldStatuses)
+     || IsMistyTerrainAffected(effectBattler, gFieldTimers.terrain)
      || (gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(effectBattler, ABILITY_OWN_TEMPO) : IsAbilityAndRecord(effectBattler, ABILITY_OWN_TEMPO)))
         return FALSE;
 
@@ -6131,6 +6131,8 @@ static bool32 IsCraftyShieldProtected(u32 battlerAtk, u32 battlerDef, u32 move)
 
 bool32 IsBattlerProtected(struct BattleCalcValues *cv)
 {
+    enum Ability ability = ABILITY_NONE;
+
     if (gProtectStructs[cv->battlerDef].protected == PROTECT_NONE
      && gProtectStructs[GetPartnerBattler(cv->battlerDef)].protected == PROTECT_NONE)
         return FALSE;
@@ -6143,9 +6145,15 @@ bool32 IsBattlerProtected(struct BattleCalcValues *cv)
         if (IsZMove(cv->move) || IsMaxMove(cv->move))
             return FALSE; // Z-Moves and Max Moves bypass protection (except Max Guard).
 
-        if (BattlerHasTrait(cv->battlerAtk, ABILITY_UNSEEN_FIST)
+        if (BattlerHasTrait(cv->battlerAtk, ABILITY_UNSEEN_FIST))
+            ability = ABILITY_UNSEEN_FIST;
+        else if (BattlerHasTrait(cv->battlerAtk, ABILITY_PIERCING_DRILL))
+            ability = ABILITY_PIERCING_DRILL;
+
+        if (ability != ABILITY_NONE
          && IsMoveMakingContact(cv->battlerAtk, cv->battlerDef, cv->move))
         {
+            PushTraitStack(cv->battlerAtk, ability);
             gSpecialStatuses[cv->battlerDef].breaksThroughProtectFully = TRUE;
             return FALSE;
         }
@@ -8644,6 +8652,7 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
             gBattleStruct->moveResultFlags[ctx->battlerDef] |= (MOVE_RESULT_MISSED | MOVE_RESULT_DOESNT_AFFECT_FOE);
             gLastUsedAbility = levitateAbility;
             ctx->abilityBlocked = TRUE;
+            PushTraitStack(ctx->battlerDef, levitateAbility);
             RecordAbilityBattle(ctx->battlerDef, levitateAbility);
         }
         else if (BattlerHasHoldItemEffect(ctx->battlerDef, HOLD_EFFECT_AIR_BALLOON, TRUE))
@@ -9854,7 +9863,10 @@ u32 GetWeather(void)
 u32 GetAttackerWeather(enum BattlerId battler, u32 weather)
 {
     if (BattlerHasTrait(battler, ABILITY_MEGA_SOL))
+    {
+        PushTraitStack(battler, ABILITY_MEGA_SOL);
         return B_WEATHER_SUN;
+    }
 
     if (BattlerHasHoldItemEffect(battler, HOLD_EFFECT_UTILITY_UMBRELLA, TRUE))
         return weather & ~(B_WEATHER_SUN | B_WEATHER_RAIN); // This was assumed not to block mega sol, like cloud nine doesn't.
@@ -10581,8 +10593,7 @@ bool32 TrySymbiosis(enum BattlerId battler, const u8 *nextInstr)
 
         for (i = 0; i < MAX_MON_ITEMS; i++)
         {
-            if(!gBattleStruct->itemLost[B_SIDE_PLAYER][gBattlerPartyIndexes[battler]][i].stolen
-            && gBattleMons[battler].items[i] == ITEM_NONE
+            if(gBattleMons[battler].items[i] == ITEM_NONE
             && gBattleMons[GetPartnerBattler(battler)].items[i] != ITEM_NONE
             && CanBattlerGetOrLoseItem(battler, GetPartnerBattler(battler), gBattleMons[GetPartnerBattler(battler)].items[i])
             && CanBattlerGetOrLoseItem(GetPartnerBattler(battler), battler, gBattleMons[GetPartnerBattler(battler)].items[i]))
@@ -11143,47 +11154,30 @@ void RemoveAbilityFlags(enum BattlerId battler)
     gBattleMons[battler].volatiles.unburdenActive = FALSE;
     gBattleMons[battler].volatiles.traceActivated = FALSE;
 
-    switch (GetBattlerAbility(battler))
-    {
-    case ABILITY_FLASH_FIRE:
+    if (BattlerHasTrait(battler, ABILITY_NEUTRALIZING_GAS))
+        gSpecialStatuses[battler].neutralizingGasRemoved = TRUE;
+    if (BattlerHasTrait(battler, ABILITY_FLASH_FIRE))
         gBattleMons[battler].volatiles.flashFireBoosted = FALSE;
-        break;
-    case ABILITY_VESSEL_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_VESSEL_OF_RUIN))
         gBattleMons[battler].volatiles.vesselOfRuin = FALSE;
-        break;
-    case ABILITY_TABLETS_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_TABLETS_OF_RUIN))
         gBattleMons[battler].volatiles.tabletsOfRuin = FALSE;
-        break;
-    case ABILITY_SWORD_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_SWORD_OF_RUIN))
         gBattleMons[battler].volatiles.swordOfRuin = FALSE;
-        break;
-    case ABILITY_BEADS_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_BEADS_OF_RUIN))
         gBattleMons[battler].volatiles.beadsOfRuin = FALSE;
-        break;
-    default:
-       break;
-    }
 }
 
 void RemoveRuinAbilityFlags(enum BattlerId battler)
 {
-    switch (GetBattlerAbility(battler))
-    {
-    case ABILITY_VESSEL_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_VESSEL_OF_RUIN))
         gBattleMons[battler].volatiles.vesselOfRuin = FALSE;
-        break;
-    case ABILITY_TABLETS_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_TABLETS_OF_RUIN))
         gBattleMons[battler].volatiles.tabletsOfRuin = FALSE;
-        break;
-    case ABILITY_SWORD_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_SWORD_OF_RUIN))
         gBattleMons[battler].volatiles.swordOfRuin = FALSE;
-        break;
-    case ABILITY_BEADS_OF_RUIN:
+    if (BattlerHasTrait(battler, ABILITY_BEADS_OF_RUIN))
         gBattleMons[battler].volatiles.beadsOfRuin = FALSE;
-        break;
-    default:
-       break;
-    }
 }
 
 void CheckSetUnburden(enum BattlerId battler)
@@ -11843,15 +11837,31 @@ bool32 BattlerHasHoldItemEffectInternal(enum BattlerId battler, enum HoldEffect 
 {
     if(battler >= MAX_BATTLERS_COUNT)
     {
-        DebugPrintf("####################################################Invalid Battler: %d", battler);
+        DebugPrintf("Invalid Battler: %d", battler);
         return FALSE;
     }
 
+    // Using HOLD_EFFECT_NONE returns TRUE if the battler has no items at all
     if (holdEffect == HOLD_EFFECT_NONE)
-        return FALSE;
+    {
+        for (u32 i = 0; i < MAX_MON_ITEMS; i++)
+        {
+            if((GetItemHoldEffect(gBattleMons[battler].items[i]) != HOLD_EFFECT_NONE))
+                return FALSE;
+        }
+        return TRUE;
+    }
 
     if (gBattleStruct->battlerState[battler].notOnField)
-        return FALSE;
+        return HOLD_EFFECT_NONE;
+    if (gSpecialStatuses[battler].attackerInParty)
+        return HOLD_EFFECT_NONE;
+
+    if (holdEffect == HOLD_EFFECT_DOUBLE_PRIZE)
+    {
+        gPotentialItemEffectBattler = battler;
+        checkNegating = FALSE; // Negating does not affect prize boosting items
+    }
 
     if (checkNegating)
     {
@@ -11891,6 +11901,17 @@ bool32 BattlerHasHoldItem(enum BattlerId battler, enum Item item, bool32 checkNe
         return TRUE;
     }
 
+    if (gBattleStruct->battlerState[battler].notOnField)
+        return FALSE;
+    if (gSpecialStatuses[battler].attackerInParty)
+        return FALSE;
+
+    if (GetItemHoldEffect(item) == HOLD_EFFECT_DOUBLE_PRIZE)
+    {
+        gPotentialItemEffectBattler = battler;
+        checkNegating = FALSE; // Negating does not affect prize boosting items
+    }
+
     if (checkNegating)
     {
         if (gBattleMons[battler].volatiles.embargoTimer)
@@ -11917,7 +11938,18 @@ u32 GetBattlerHoldItemWithEffect(enum BattlerId battler, enum HoldEffect holdEff
     if(battler >= MAX_BATTLERS_COUNT)
     {
         DebugPrintf("Invalid Battler: %d", battler);
-        return item;
+        return ITEM_NONE;
+    }
+
+    if (gBattleStruct->battlerState[battler].notOnField)
+        return ITEM_NONE;
+    if (gSpecialStatuses[battler].attackerInParty)
+        return ITEM_NONE;
+
+    if (holdEffect == HOLD_EFFECT_DOUBLE_PRIZE)
+    {
+        gPotentialItemEffectBattler = battler;
+        checkNegating = FALSE; // Negating does not affect prize boosting items
     }
 
     if (checkNegating)
@@ -11951,6 +11983,17 @@ u32 GetBattlerHoldItemSlotWithEffect(enum BattlerId battler, enum HoldEffect hol
         return slot;
     }
 
+    if (gBattleStruct->battlerState[battler].notOnField)
+        return slot;
+    if (gSpecialStatuses[battler].attackerInParty)
+        return slot;
+
+    if (holdEffect == HOLD_EFFECT_DOUBLE_PRIZE)
+    {
+        gPotentialItemEffectBattler = battler;
+        checkNegating = FALSE; // Negating does not affect prize boosting items
+    }
+
     if (checkNegating)
     {
         if (gBattleMons[battler].volatiles.embargoTimer)
@@ -11972,6 +12015,23 @@ u32 GetBattlerHoldItemSlotWithEffect(enum BattlerId battler, enum HoldEffect hol
 //Returns item in the given slot
 u32 GetSlotHoldItem(enum BattlerId battler, u32 slot, bool32 checkNegating)
 {
+    if(battler >= MAX_BATTLERS_COUNT)
+    {
+        DebugPrintf("Invalid Battler: %d", battler);
+        return ITEM_NONE;
+    }
+
+    if (gBattleStruct->battlerState[battler].notOnField)
+        return ITEM_NONE;
+    if (gSpecialStatuses[battler].attackerInParty)
+        return ITEM_NONE;
+
+    if (GetItemHoldEffect(gBattleMons[battler].items[slot]) == HOLD_EFFECT_DOUBLE_PRIZE)
+    {
+        gPotentialItemEffectBattler = battler;
+        checkNegating = FALSE; // Negating does not affect prize boosting items
+    }
+
     if (checkNegating)
     {
         if (gBattleMons[battler].volatiles.embargoTimer)
@@ -11980,12 +12040,6 @@ u32 GetSlotHoldItem(enum BattlerId battler, u32 slot, bool32 checkNegating)
             return ITEM_NONE;
         if (BattlerHasKlutz(battler))
             return ITEM_NONE;
-    }
-
-    if(battler >= MAX_BATTLERS_COUNT)
-    {
-        DebugPrintf("Invalid Battler: %d", battler);
-        return ITEM_NONE;
     }
 
     return gBattleMons[battler].items[slot];
@@ -11994,6 +12048,23 @@ u32 GetSlotHoldItem(enum BattlerId battler, u32 slot, bool32 checkNegating)
 //Returns item effect in the given slot
 u32 GetSlotHoldItemEffect(enum BattlerId battler, u32 slot, bool32 checkNegating)
 {
+    if(battler >= MAX_BATTLERS_COUNT)
+    {
+        DebugPrintf("Invalid Battler: %d", battler);
+        return HOLD_EFFECT_NONE;
+    }
+
+    if (gBattleStruct->battlerState[battler].notOnField)
+        return HOLD_EFFECT_NONE;
+    if (gSpecialStatuses[battler].attackerInParty)
+        return HOLD_EFFECT_NONE;
+
+    if (GetItemHoldEffect(gBattleMons[battler].items[slot]) == HOLD_EFFECT_DOUBLE_PRIZE)
+    {
+        gPotentialItemEffectBattler = battler;
+        checkNegating = FALSE; // Negating does not affect prize boosting items
+    }
+
     if (checkNegating)
     {
         if (gBattleMons[battler].volatiles.embargoTimer)
@@ -12002,12 +12073,6 @@ u32 GetSlotHoldItemEffect(enum BattlerId battler, u32 slot, bool32 checkNegating
             return ITEM_NONE;
         if (BattlerHasKlutz(battler))
             return ITEM_NONE;
-    }
-
-    if(battler >= MAX_BATTLERS_COUNT)
-    {
-        DebugPrintf("Invalid Battler: %d", battler);
-        return ITEM_NONE;
     }
 
     return GetItemHoldEffect(gBattleMons[battler].items[slot]);
@@ -12018,8 +12083,25 @@ u32 GetHoldItemSlot(enum BattlerId battler, enum Item itemId, bool32 checkNegati
 {
     u32 slot = MAX_MON_ITEMS;
 
+    if(battler >= MAX_BATTLERS_COUNT)
+    {
+        DebugPrintf("Invalid Battler: %d", battler);
+        return slot;
+    }
+
     if (itemId == ITEM_NONE)
         return slot;
+
+    if (gBattleStruct->battlerState[battler].notOnField)
+        return slot;
+    if (gSpecialStatuses[battler].attackerInParty)
+        return slot;
+
+    if (GetItemHoldEffect(itemId) == HOLD_EFFECT_DOUBLE_PRIZE)
+    {
+        gPotentialItemEffectBattler = battler;
+        checkNegating = FALSE; // Negating does not affect prize boosting items
+    }
 
     if (checkNegating)
     {
@@ -12029,12 +12111,6 @@ u32 GetHoldItemSlot(enum BattlerId battler, enum Item itemId, bool32 checkNegati
             return slot;
         if (BattlerHasKlutz(battler))
             return slot;
-    }
-
-    if(battler >= MAX_BATTLERS_COUNT)
-    {
-        DebugPrintf("Invalid Battler: %d", battler);
-        return slot;
     }
 
     for (u32 i = 0; i < MAX_MON_ITEMS; i++)

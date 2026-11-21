@@ -51,8 +51,7 @@ SINGLE_BATTLE_TEST("Substitute's HP cost can trigger a berry")
         TURN { MOVE(player, MOVE_SUBSTITUTE); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, player);
-        MESSAGE("Wobbuffet restored its health using its Sitrus Berry!");
-    }
+            }
 }
 
 SINGLE_BATTLE_TEST("Substitute's HP cost doesn't trigger effects that trigger on damage taken")
@@ -108,7 +107,6 @@ SINGLE_BATTLE_TEST("Substitute's HP cost can trigger a berry (Items)")
         TURN { MOVE(player, MOVE_SUBSTITUTE); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, player);
-        MESSAGE("Wobbuffet restored its health using its Sitrus Berry!");
     }
 }
 

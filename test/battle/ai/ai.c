@@ -1542,19 +1542,18 @@ AI_SINGLE_BATTLE_TEST("AI calcs critical hit damage when a crit stage 3+ (Gen 6+
 AI_SINGLE_BATTLE_TEST("AI_FLAG_ABILITY_OMNISCIENCE: AI knows the player's ability")
 {
     u64 aiFlags;
-    u32 passChance;
-    PARAMETRIZE { passChance = 1; aiFlags = 0; }
-    PARAMETRIZE { passChance = 3; aiFlags = AI_FLAG_ABILITY_OMNISCIENCE; }
-    PASSES_RANDOMLY(passChance, 3, RNG_AI_ABILITY);
+    PARAMETRIZE { aiFlags = 0; }
+    PARAMETRIZE { aiFlags = AI_FLAG_ABILITY_OMNISCIENCE; }
     GIVEN {
         ASSUME(GetMoveType(MOVE_EARTHQUAKE) == TYPE_GROUND);
         AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | aiFlags);
         PLAYER(SPECIES_BRONZONG) { Ability(ABILITY_LEVITATE); Moves(MOVE_TACKLE); }
         OPPONENT(SPECIES_SANDSLASH) { Moves(MOVE_EARTHQUAKE, MOVE_TACKLE); }
     } WHEN {
-        TURN {
-            EXPECT_MOVE(opponent, MOVE_TACKLE);
-        }
+        if (aiFlags == AI_FLAG_ABILITY_OMNISCIENCE)
+            TURN { EXPECT_MOVE(opponent, MOVE_TACKLE); }
+        else
+            TURN { EXPECT_MOVE(opponent, MOVE_EARTHQUAKE); }
     }
 }
 

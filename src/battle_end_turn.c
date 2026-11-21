@@ -506,7 +506,7 @@ static bool32 HandleEndTurnLeechSeed(enum BattlerId battler)
             SetPassiveDamageAmount(drainedBattler, drainAmount);
             SetPassiveDamageAmount(receiverBattler, healAmount);
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_LEECH_SEED_OOZE;
-            PushTraitStack(battler, ABILITY_LIQUID_OOZE);
+            PushTraitStack(drainedBattler, ABILITY_LIQUID_OOZE);
             BattleScriptCall(BattleScript_LeechSeedTurnDrainLiquidOoze);
         }
         else if (gBattleMons[receiverBattler].volatiles.healBlockTimer)

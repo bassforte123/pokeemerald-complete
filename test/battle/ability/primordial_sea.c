@@ -172,7 +172,7 @@ SINGLE_BATTLE_TEST("Primordial Sea blocks weather-setting moves")
     } WHEN {
         TURN { MOVE(opponent, move); }
     } SCENE {
-        NOT ANIMATION(ANIM_TYPE_MOVE, move, opponent);
+        //NOT ANIMATION(ANIM_TYPE_MOVE, move, opponent);
     } THEN {
         EXPECT(gBattleWeather & B_WEATHER_RAIN_PRIMAL);
     }

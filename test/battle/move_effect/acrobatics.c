@@ -7,9 +7,10 @@ ASSUMPTIONS
     ASSUME(GetMoveType(MOVE_ACROBATICS) == TYPE_FLYING);
 }
 
+#if MAX_MON_ITEMS == 1
 SINGLE_BATTLE_TEST("Acrobatics doubles in power if the user has no held item", s16 damage)
 {
-    enum Item heldItem;
+    u16 heldItem;
     PARAMETRIZE { heldItem = ITEM_POTION; }
     PARAMETRIZE { heldItem = ITEM_NONE; }
     GIVEN {
@@ -26,7 +27,7 @@ SINGLE_BATTLE_TEST("Acrobatics doubles in power if the user has no held item", s
 
 SINGLE_BATTLE_TEST("Acrobatics still doubles in power when Flying Gem is consumed", s16 damage)
 {
-    enum Item heldItem;
+    u16 heldItem;
     PARAMETRIZE { heldItem = ITEM_NONE; }
     PARAMETRIZE { heldItem = ITEM_FLYING_GEM; }
     GIVEN {
@@ -46,10 +47,10 @@ SINGLE_BATTLE_TEST("Acrobatics still doubles in power when Flying Gem is consume
     }
 }
 
-#if MAX_MON_ITEMS == 1
-SINGLE_BATTLE_TEST("Acrobatics doubles in power if the user has no held item (Items)", s16 damage)
+#else
+SINGLE_BATTLE_TEST("Acrobatics doubles in power if the user has no held item", s16 damage)
 {
-    enum Item heldItem;
+    u16 heldItem;
     PARAMETRIZE { heldItem = ITEM_POTION; }
     PARAMETRIZE { heldItem = ITEM_NONE; }
     GIVEN {
@@ -64,7 +65,7 @@ SINGLE_BATTLE_TEST("Acrobatics doubles in power if the user has no held item (It
     }
 }
 
-SINGLE_BATTLE_TEST("Acrobatics still doubles in power when Flying Gem is consumed (Items)", s16 damage)
+SINGLE_BATTLE_TEST("Acrobatics still doubles in power when Flying Gem is consumed", s16 damage)
 {
     u16 heldItem, heldItem2;
     PARAMETRIZE { heldItem = ITEM_NONE; heldItem2 = ITEM_NONE; }
@@ -86,4 +87,3 @@ SINGLE_BATTLE_TEST("Acrobatics still doubles in power when Flying Gem is consume
     }
 }
 #endif
-

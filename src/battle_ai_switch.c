@@ -461,7 +461,7 @@ static u32 FindMonWithMoveOfEffectiveness(struct SwitchAiContext *switchContext,
 
 static bool32 CanMoveAffectTarget(struct DamageContext *ctx, u32 moveIndex)
 {
-    if (ctx->move != MOVE_NONE
+        if (ctx->move != MOVE_NONE
         && gAiLogicData->effectiveness[ctx->battlerAtk][ctx->battlerDef][moveIndex] > UQ_4_12(0.0)
         && !AI_CanMoveBeBlockedByTarget(ctx))
         return TRUE;
@@ -869,7 +869,7 @@ static bool32 CanPalafinZeroSafelyUseHitEscape(enum BattlerId battlerAtk, enum M
         if (AI_CanMoveBeBlockedByTarget(&ctx))
         {
             if ((moveType == TYPE_WATER && !moldBreakerNegated && AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_STORM_DRAIN))
-             || (moveType == TYPE_ELECTRIC && !moldBreakerNegated && AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_VOLT_ABSORB)))
+             || (moveType == TYPE_ELECTRIC && !moldBreakerNegated && AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_LIGHTNING_ROD)))
                 absorberOnField = TRUE;
             gAiLogicData->effectiveness[battlerAtk][battlerDef][moveIndex] = UQ_4_12(0.0);
             continue;
@@ -1405,7 +1405,6 @@ bool32 ShouldSwitch(enum BattlerId battler)
 
     // FindMon functions can prompt a switch to specific party members that override GetMostSuitableMonToSwitchInto
     // The rest can prompt a switch to party member returned by GetMostSuitableMonToSwitchInto
-    
     if (ShouldSwitchIfWonderGuard(&switchContext))
         return TRUE;
     if ((gAiThinkingStruct->aiFlags[switchContext.battler] & AI_FLAG_SMART_SWITCHING) && (CanMonSurviveHazardSwitchin(&switchContext) == FALSE))
@@ -2354,7 +2353,7 @@ static u32 GetBestMonIntegrated(struct Pokemon *party, int lastId, enum BattlerI
 
                 // If mon can trap
                 if ((AI_CanSwitchinAbilityTrapOpponent(gAiLogicData->abilities[battler], opposingBattler, gBattleMons[battler].species)
-                    || (AI_CanSwitchinAbilityTrapOpponent(gAiLogicData->abilities[opposingBattler], opposingBattler, gBattleMons[opposingBattler].species) && gAiLogicData->abilities[battler] == ABILITY_TRACE))
+                    || (AI_CanSwitchinAbilityTrapOpponent(gAiLogicData->abilities[opposingBattler], opposingBattler, gBattleMons[opposingBattler].species) && AI_BATTLER_HAS_TRAIT(battler, ABILITY_TRACE)))
                     && canSwitchinWin1v1)
                     trapperIds |= (1u << monIndex);
             }
@@ -2823,12 +2822,12 @@ static void SetBattlerStatStagesForSwitchin(enum BattlerId battler, enum Battler
                     }
                     break;
                 case HOLD_EFFECT_MIRROR_HERB:
-                    if (opponentStatDrop && gAiLogicData->abilities[opposingBattler] == ABILITY_DEFIANT)
+                    if (opponentStatDrop && AI_BATTLER_HAS_TRAIT(opposingBattler, ABILITY_DEFIANT))
                         {
                             gBattleMons[battler].statStages[STAT_ATK] += 2;
                             itemUsed = TRUE;
                         }
-                    if (opponentStatDrop && gAiLogicData->abilities[opposingBattler] == ABILITY_COMPETITIVE)
+                    if (opponentStatDrop && AI_BATTLER_HAS_TRAIT(opposingBattler, ABILITY_COMPETITIVE))
                         {
                             gBattleMons[battler].statStages[STAT_SPATK] += 2;
                             itemUsed = TRUE;

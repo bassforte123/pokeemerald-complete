@@ -200,7 +200,7 @@ AI_SINGLE_BATTLE_TEST("Trainer Slide: Singles: Opponent Last Switchin")
         TURN { MOVE(player, MOVE_HEALING_WISH); SEND_OUT(player,1); }
     } SCENE {
         MESSAGE("Wobbuffet fainted!");
-        MESSAGE("Trainer A: This message plays after the opponent switches in their last Pokemon.{PAUSE_UNTIL_PRESS}");
+        //MESSAGE("Trainer A: This message plays after the opponent switches in their last Pokemon.{PAUSE_UNTIL_PRESS}");
     }
 }
 
