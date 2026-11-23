@@ -156,7 +156,7 @@ SINGLE_BATTLE_TEST("Snowball raises Attack by one stage and is consumed when its
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
     } THEN {
         EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + expectedDelta);
-        EXPECT_EQ(player->item, ITEM_NONE);
+        EXPECT_EQ(player->items[1], ITEM_NONE);
     }
 }
 
@@ -178,7 +178,7 @@ SINGLE_BATTLE_TEST("Magic Room and Embargo prevent Snowball from activating (Ite
         TURN { MOVE(opponent, MOVE_ICE_BEAM); }
     } THEN {
         EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE);
-        EXPECT_EQ(player->item, ITEM_SNOWBALL);
+        EXPECT_EQ(player->items[1], ITEM_SNOWBALL);
     }
 }
 
@@ -201,7 +201,7 @@ SINGLE_BATTLE_TEST("Refrigerate activates Snowball unless the Ability is suppres
         TURN { MOVE(player, setupMove); MOVE(opponent, MOVE_HYPER_VOICE); }
     } THEN {
         EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + expectedDelta);
-        EXPECT_EQ(player->item, expectedItem);
+        EXPECT_EQ(player->items[1], expectedItem);
     }
 }
 #endif

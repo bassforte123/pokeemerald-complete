@@ -3439,7 +3439,7 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
 SINGLE_BATTLE_TEST("Sheer Force doesn't activate Shell Bell (Items)")
 {
     GIVEN {
-        PLAYER(SPECIES_TAUROS) { Ability(ABILITY_ANGER_POINT); Items(ITEM_GREAT_BALL, ITEM_SHELL_BELL); HP(1); }
+        PLAYER(SPECIES_TAUROS) { Ability(ABILITY_SHEER_FORCE); Items(ITEM_GREAT_BALL, ITEM_SHELL_BELL); HP(1); }
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
         TURN { MOVE(player, MOVE_EARTH_POWER); }

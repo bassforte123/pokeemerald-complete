@@ -160,7 +160,7 @@ SINGLE_BATTLE_TEST("A Pokémon that receives an Assault Vest through Trick or Sw
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ENCORE, opponent);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_STRUGGLE, player);
     } THEN {
-        EXPECT_EQ(player->item, ITEM_ASSAULT_VEST);
+        EXPECT_EQ(player->items[1], ITEM_ASSAULT_VEST);
     }
 }
 
@@ -187,8 +187,8 @@ DOUBLE_BATTLE_TEST("A Pokémon that receives an Assault Vest through Trick or Sw
         ANIMATION(ANIM_TYPE_MOVE, MOVE_INSTRUCT, playerRight);
         ANIMATION(ANIM_TYPE_MOVE, transferMove, playerLeft);
     } THEN {
-        EXPECT_EQ(playerLeft->item, ITEM_NONE);
-        EXPECT_EQ(opponentLeft->item, ITEM_ASSAULT_VEST);
+        EXPECT_EQ(playerLeft->items[1], ITEM_NONE);
+        EXPECT_EQ(opponentLeft->items[1], ITEM_ASSAULT_VEST);
     }
 }
 

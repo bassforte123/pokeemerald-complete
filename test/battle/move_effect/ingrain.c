@@ -223,7 +223,7 @@ SINGLE_BATTLE_TEST("Ingrain prevents Red Card and forced switch moves from switc
     } THEN {
         EXPECT_EQ(player->species, SPECIES_WOBBUFFET);
         if (redCard)
-            EXPECT_EQ(opponent->item, ITEM_NONE);
+            EXPECT_EQ(opponent->items[1], ITEM_NONE);
     }
 }
 #endif

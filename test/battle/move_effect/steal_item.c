@@ -349,8 +349,8 @@ SINGLE_BATTLE_TEST("Thief and Covet can't steal target's held item if user faint
         HP_BAR(opponent);
         NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ITEM_STEAL, opponent);
     } THEN {
-        EXPECT_EQ(player->item, ITEM_NONE);
-        EXPECT_EQ(opponent->item, ITEM_ROCKY_HELMET);
+        EXPECT_EQ(player->items[1], ITEM_NONE);
+        EXPECT_EQ(opponent->items[1], ITEM_ROCKY_HELMET);
     }
 }
 
@@ -369,8 +369,8 @@ SINGLE_BATTLE_TEST("Thief and Covet can steal target's held item if user faints 
         ANIMATION(ANIM_TYPE_MOVE, move, player);
         HP_BAR(opponent);
     } THEN {
-        EXPECT_EQ(player->item, ITEM_ROCKY_HELMET);
-        EXPECT_EQ(opponent->item, ITEM_NONE);
+        EXPECT_EQ(player->items[1], ITEM_ROCKY_HELMET);
+        EXPECT_EQ(opponent->items[1], ITEM_NONE);
     }
 }
 

@@ -1510,7 +1510,7 @@ u32 TrySetCantSelectMoveBattleScript(enum BattlerId battler)
             limitations++;
     }
 
-    if (dynamaxBypassCheck && moveEffect == EFFECT_STUFF_CHEEKS && GetItemPocket(gBattleMons[battler].item) != POCKET_BERRIES && GetConfig(B_STUFF_CHEEKS_SELECTABLE) < GEN_CHAMPIONS)
+    if (dynamaxBypassCheck && moveEffect == EFFECT_STUFF_CHEEKS && !BattlerHasBerry(battler) && GetConfig(B_STUFF_CHEEKS_SELECTABLE) < GEN_CHAMPIONS)
     {
         if (SetCantSelectScript(battler, gCurrentMove, BattleScript_SelectingNotAllowedStuffCheeksInPalace, BattleScript_SelectingNotAllowedStuffCheeks))
             limitations++;
@@ -10581,14 +10581,12 @@ bool32 TryTriggerSymbiosis(enum BattlerId battler, u32 ally)
 // itemId represents the item that was removed, not the item being given.
 bool32 TrySymbiosis(enum BattlerId battler, const u8 *nextInstr)
 {
-    if (!GetBattlerHoldItemWithEffect(battler, HOLD_EFFECT_EJECT_BUTTON, TRUE)
-        && !GetBattlerHoldItemWithEffect(battler, HOLD_EFFECT_EJECT_PACK, TRUE)
-        && (GetConfig(B_SYMBIOSIS_GEMS) < GEN_7 || !(gSpecialStatuses[battler].gemBoost))
+    if ((GetConfig(B_SYMBIOSIS_GEMS) < GEN_7 || !(gSpecialStatuses[battler].gemBoost))
         && !gSpecialStatuses[battler].berryReduced //Fling and damage-reducing berries are handled separately.
         && TryTriggerSymbiosis(battler, GetPartnerBattler(battler)))
     {
         u32 slot, i, targetableSlots[MAX_MON_ITEMS];
-        u32 index = 0;
+        u32 index = 0; 
         targetableSlots[0] = MAX_MON_ITEMS; // Invalid value for first slot if no valid slots found
 
         for (i = 0; i < MAX_MON_ITEMS; i++)

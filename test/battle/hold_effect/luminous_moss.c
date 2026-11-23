@@ -155,7 +155,7 @@ SINGLE_BATTLE_TEST("Luminous Moss raises Sp. Def by one stage and is consumed wh
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
     } THEN {
         EXPECT_EQ(player->statStages[STAT_SPDEF], DEFAULT_STAT_STAGE + expectedDelta);
-        EXPECT_EQ(player->item, ITEM_NONE);
+        EXPECT_EQ(player->items[1], ITEM_NONE);
     }
 }
 
@@ -177,7 +177,7 @@ SINGLE_BATTLE_TEST("Magic Room and Embargo prevent Luminous Moss from activating
         TURN { MOVE(opponent, MOVE_BUBBLE); }
     } THEN {
         EXPECT_EQ(player->statStages[STAT_SPDEF], DEFAULT_STAT_STAGE);
-        EXPECT_EQ(player->item, ITEM_LUMINOUS_MOSS);
+        EXPECT_EQ(player->items[1], ITEM_LUMINOUS_MOSS);
     }
 }
 
@@ -200,7 +200,7 @@ SINGLE_BATTLE_TEST("Liquid Voice activates Luminous Moss unless the Ability is s
         TURN { MOVE(player, setupMove); MOVE(opponent, MOVE_HYPER_VOICE); }
     } THEN {
         EXPECT_EQ(player->statStages[STAT_SPDEF], DEFAULT_STAT_STAGE + expectedDelta);
-        EXPECT_EQ(player->item, expectedItem);
+        EXPECT_EQ(player->items[1], expectedItem);
     }
 }
 #endif

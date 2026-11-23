@@ -948,6 +948,55 @@ TEST("InheritIVs pick one parent at random to pass its power stat if two power i
         EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat1), 30);
 }
 
+TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped (Multi)")
+{
+    struct Pokemon egg;
+    CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
+
+    enum Item item0 = ITEM_NONE;
+    enum Item item1 = ITEM_NONE;
+    enum Item itemMulti = ITEM_POWER_WEIGHT;
+    u32 parent = 0;
+    for (enum Item j = ITEM_POWER_WEIGHT; j <= ITEM_POWER_ANKLET; j++)
+    {
+        for (enum Item k = ITEM_POWER_WEIGHT; k <= ITEM_POWER_ANKLET; k++)
+        {
+            PARAMETRIZE { item0 = j; item1 = k; parent = 0; }
+            PARAMETRIZE { item0 = j; item1 = k; parent = 1; }
+        }
+    }
+    SET_RNG(RNG_DAYCARE_PICK_IVS_PARENT, parent);
+    enum Stat powerStat0 = GetItemSecondaryId(item0);
+    enum Stat powerStat1 = GetItemSecondaryId(item1);
+
+    ZeroPlayerPartyMons();
+    memset(&gSaveBlock1Ptr->daycare, 0, sizeof(gSaveBlock1Ptr->daycare));
+    gSpecialVar_0x8000 = item0;
+    gSpecialVar_0x8001 = item1;
+    RUN_OVERWORLD_SCRIPT(
+        givemon SPECIES_BULBASAUR, 100, gender=MON_MALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8000;
+        givemon SPECIES_BULBASAUR, 100, gender=MON_FEMALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8001;
+    );
+
+    u32 value = 31;
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP_IV + powerStat0, &value);
+    value = 30;
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_IV + powerStat1, &value);
+    gSpecialVar_0x8004 = 0;
+
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM + 1, &itemMulti);
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HELD_ITEM + 1, &itemMulti);
+
+    StoreSelectedPokemonInDaycare();
+    StoreSelectedPokemonInDaycare();
+
+    InheritIVs(&egg, &gSaveBlock1Ptr->daycare);
+    if (parent == 0)
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat0), 31);
+    else
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat1), 30);
+}
+
 TEST("InheritPokeball doesn't do anything, all eggs are born in Pokeball (gen5-)")
 {
     SetConfig(CONFIG_BALL_INHERITANCE, GEN_5);
@@ -1354,3 +1403,264 @@ TEST("InheritAbility copy the ability of the mother or non-ditto parent (gen6+)"
     else
         EXPECT_EQ(GetMonData(&egg, MON_DATA_ABILITY_NUM), 3);
 }
+
+
+#if MAX_MON_ITEMS > 1
+TEST("InheritIVs does not pass more stats when a power item is equipped (Items)")
+{
+    struct Pokemon egg;
+    CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
+
+    u32 j;
+    u32 rngIv = 0;
+    enum Item item0 = ITEM_NONE;
+    enum Item item1 = ITEM_NONE;
+    enum Item itemMulti = ITEM_POWER_WEIGHT;
+    for (j = 0; j < 720; j++)
+    {
+        for (enum Item k = ITEM_POWER_WEIGHT; k <= ITEM_POWER_ANKLET; k++)
+        {
+            PARAMETRIZE { rngIv = j; item0 = k; item1 = ITEM_NONE; }
+            PARAMETRIZE { rngIv = j; item0 = k; item1 = ITEM_DESTINY_KNOT; }
+            PARAMETRIZE { rngIv = j; item0 = k; item1 = ITEM_POWER_WEIGHT; }
+        }
+    }
+    SET_RNG(RNG_DAYCARE_INHERITED_STATS, rngIv);
+
+    ZeroPlayerPartyMons();
+    memset(&gSaveBlock1Ptr->daycare, 0, sizeof(gSaveBlock1Ptr->daycare));
+    gSpecialVar_0x8000 = item0;
+    gSpecialVar_0x8001 = item1;
+    RUN_OVERWORLD_SCRIPT(
+        givemon SPECIES_BULBASAUR, 100, gender=MON_MALE, hpIv=31, atkIv=31, defIv=31, speedIv=31, spAtkIv=31, spDefIv=31, item=VAR_0x8000;
+        givemon SPECIES_BULBASAUR, 100, gender=MON_FEMALE, hpIv=31, atkIv=31, defIv=31, speedIv=31, spAtkIv=31, spDefIv=31, item=VAR_0x8001;
+    );
+
+    gSpecialVar_0x8004 = 0;
+
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM + 1, &itemMulti);
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HELD_ITEM + 1, &itemMulti);
+
+    StoreSelectedPokemonInDaycare();
+    StoreSelectedPokemonInDaycare();
+
+    InheritIVs(&egg, &gSaveBlock1Ptr->daycare);
+    u32 passedIvCount = 0;
+    for (j = 0; j < NUM_STATS; j++)
+    {
+        if (GetMonData(&egg, MON_DATA_HP_IV + j) == 31)
+            passedIvCount++;
+    }
+
+    if (item1 == ITEM_DESTINY_KNOT)
+        EXPECT_EQ(passedIvCount, 5);
+    else
+        EXPECT_EQ(passedIvCount, 3);
+}
+
+TEST("InheritIVs will always pass the preferred stat from the parent holding the parent item (Items)")
+{
+    struct Pokemon egg;
+    CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
+    SET_RNG(RNG_DAYCARE_PICK_IVS_PARENT, 31);
+
+    u32 j;
+    u32 rngIv = 0;
+    enum Item item0 = ITEM_NONE;
+    enum Stat powerStat = 0;
+    enum Item itemMulti = ITEM_POWER_WEIGHT;
+    for (j = 0; j < 720; j++)
+    {
+        for (enum Item k = ITEM_POWER_WEIGHT; k <= ITEM_POWER_ANKLET; k++)
+        {
+            PARAMETRIZE { rngIv = j; item0 = k; powerStat = GetItemSecondaryId(k); }
+        }
+    }
+
+    SET_RNG(RNG_DAYCARE_INHERITED_STATS, rngIv);
+
+    ZeroPlayerPartyMons();
+    memset(&gSaveBlock1Ptr->daycare, 0, sizeof(gSaveBlock1Ptr->daycare));
+    gSpecialVar_0x8000 = item0;
+    RUN_OVERWORLD_SCRIPT(
+        givemon SPECIES_BULBASAUR, 100, gender=MON_MALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8000;
+        givemon SPECIES_BULBASAUR, 100, gender=MON_FEMALE, hpIv=1, atkIv=1, defIv=1, speedIv=1, spAtkIv=1, spDefIv=1;
+    );
+
+    u32 value = 31;
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP_IV + powerStat, &value);
+    gSpecialVar_0x8004 = 0;
+
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM + 1, &itemMulti);
+
+    StoreSelectedPokemonInDaycare();
+    StoreSelectedPokemonInDaycare();
+
+    InheritIVs(&egg, &gSaveBlock1Ptr->daycare);
+    u32 passedValues = 0;
+    for (j = 0; j < NUM_STATS; j++)
+    {
+        value = GetMonData(&egg, MON_DATA_HP_IV + j);
+        if (j == powerStat)
+            EXPECT_EQ(value, 31);
+        else if (value == 1)
+            passedValues++;
+        else
+            EXPECT_EQ(value, 0);
+    }
+    EXPECT_EQ(passedValues, 2);
+}
+
+TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped (Items)")
+{
+    struct Pokemon egg;
+    CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
+
+    enum Item item0 = ITEM_NONE;
+    enum Item item1 = ITEM_NONE;
+    enum Item itemMulti = ITEM_POWER_WEIGHT;
+    
+    u32 parent = 0;
+    for (enum Item j = ITEM_POWER_WEIGHT; j <= ITEM_POWER_ANKLET; j++)
+    {
+        for (enum Item k = ITEM_POWER_WEIGHT; k <= ITEM_POWER_ANKLET; k++)
+        {
+            PARAMETRIZE { item0 = j; item1 = k; parent = 0; }
+            PARAMETRIZE { item0 = j; item1 = k; parent = 1; }
+        }
+    }
+    SET_RNG(RNG_DAYCARE_PICK_IVS_PARENT, parent);
+    enum Stat powerStat0 = GetItemSecondaryId(item0);
+    enum Stat powerStat1 = GetItemSecondaryId(item1);
+
+    ZeroPlayerPartyMons();
+    memset(&gSaveBlock1Ptr->daycare, 0, sizeof(gSaveBlock1Ptr->daycare));
+    gSpecialVar_0x8000 = item0;
+    gSpecialVar_0x8001 = item1;
+    RUN_OVERWORLD_SCRIPT(
+        givemon SPECIES_BULBASAUR, 100, gender=MON_MALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8000;
+        givemon SPECIES_BULBASAUR, 100, gender=MON_FEMALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8001;
+    );
+
+    u32 value = 31;
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP_IV + powerStat0, &value);
+    value = 30;
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_IV + powerStat1, &value);
+    gSpecialVar_0x8004 = 0;
+
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM + 1, &itemMulti);
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HELD_ITEM + 1, &itemMulti);
+
+    StoreSelectedPokemonInDaycare();
+    StoreSelectedPokemonInDaycare();
+
+    InheritIVs(&egg, &gSaveBlock1Ptr->daycare);
+    if (parent == 0)
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat0), 31);
+    else
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat1), 30);
+}
+
+// Two power items per Pokemon
+TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped 1/2 (Multi)")
+{
+    struct Pokemon egg;
+    CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
+
+    enum Item item0 = ITEM_NONE;
+    enum Item item1 = ITEM_NONE;
+    enum Item itemMulti = ITEM_POWER_WEIGHT;
+    u32 parent = 0;
+    for (enum Item j = ITEM_POWER_WEIGHT; j <= ITEM_POWER_ANKLET; j++)
+    {
+        for (enum Item k = ITEM_POWER_WEIGHT; k <= ITEM_POWER_ANKLET; k++)
+        {
+            PARAMETRIZE { item0 = j; item1 = k; parent = 0; }
+            PARAMETRIZE { item0 = j; item1 = k; parent = 1; }
+        }
+    }
+    SET_RNG(RNG_DAYCARE_PICK_IVS_PARENT, parent);
+    enum Stat powerStat0 = GetItemSecondaryId(item0);
+    enum Stat powerStat1 = GetItemSecondaryId(item1);
+
+    ZeroPlayerPartyMons();
+    memset(&gSaveBlock1Ptr->daycare, 0, sizeof(gSaveBlock1Ptr->daycare));
+    gSpecialVar_0x8000 = item0;
+    gSpecialVar_0x8001 = item1;
+    RUN_OVERWORLD_SCRIPT(
+        givemon SPECIES_BULBASAUR, 100, gender=MON_MALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8000;
+        givemon SPECIES_BULBASAUR, 100, gender=MON_FEMALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8001;
+    );
+
+    u32 value = 31;
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP_IV + powerStat0, &value);
+    value = 30;
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_IV + powerStat1, &value);
+    gSpecialVar_0x8004 = 0;
+
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM + 1, &itemMulti);
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HELD_ITEM + 1, &itemMulti);
+
+    StoreSelectedPokemonInDaycare();
+    StoreSelectedPokemonInDaycare();
+
+    InheritIVs(&egg, &gSaveBlock1Ptr->daycare);
+    if (parent == 0)
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat0), 31);
+    else
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat1), 30);
+}
+
+// First slot empty, item in second slot
+TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped 2/2 (Multi)")
+{
+    struct Pokemon egg;
+    CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
+
+    enum Item item0 = ITEM_NONE;
+    enum Item item1 = ITEM_NONE;
+    enum Item itemMulti = ITEM_NONE;
+    u32 parent = 0;
+    for (enum Item j = ITEM_POWER_WEIGHT; j <= ITEM_POWER_ANKLET; j++)
+    {
+        for (enum Item k = ITEM_POWER_WEIGHT; k <= ITEM_POWER_ANKLET; k++)
+        {
+            PARAMETRIZE { item0 = j; item1 = k; parent = 0; }
+            PARAMETRIZE { item0 = j; item1 = k; parent = 1; }
+        }
+    }
+    SET_RNG(RNG_DAYCARE_PICK_IVS_PARENT, parent);
+    enum Stat powerStat0 = GetItemSecondaryId(item0);
+    enum Stat powerStat1 = GetItemSecondaryId(item1);
+
+    ZeroPlayerPartyMons();
+    memset(&gSaveBlock1Ptr->daycare, 0, sizeof(gSaveBlock1Ptr->daycare));
+    gSpecialVar_0x8000 = item0;
+    gSpecialVar_0x8001 = item1;
+    RUN_OVERWORLD_SCRIPT(
+        givemon SPECIES_BULBASAUR, 100, gender=MON_MALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8000;
+        givemon SPECIES_BULBASAUR, 100, gender=MON_FEMALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8001;
+    );
+
+    u32 value = 31;
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP_IV + powerStat0, &value);
+    value = 30;
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_IV + powerStat1, &value);
+    gSpecialVar_0x8004 = 0;
+
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM, &itemMulti);
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HELD_ITEM, &itemMulti);
+
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM + 1, &item0);
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HELD_ITEM + 1, &item1);
+
+    StoreSelectedPokemonInDaycare();
+    StoreSelectedPokemonInDaycare();
+
+    InheritIVs(&egg, &gSaveBlock1Ptr->daycare);
+    if (parent == 0)
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat0), 31);
+    else
+        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat1), 30);
+}
+#endif

@@ -849,9 +849,49 @@ static void HandleSetEffectFling(struct BattleCalcValues *cv, struct SetEffect *
         switch (gBattleStruct->flungItem)
         {
         case FLUNG_ITEM_NONE:
-            gBattleStruct->flungItem = FLUNG_ITEM_REMOVE;
-            item = gLastUsedItem = gBattleStruct->flingItem = gBattleMons[cv->battlerAtk].item;
-            break;
+                u32 i;
+                u32 targetableSlots[MAX_MON_ITEMS];
+                u32 index = 0;
+                u32 slot = MAX_MON_ITEMS;
+
+                targetableSlots[0] = MAX_MON_ITEMS; // Invalid value for first slot if no valid slots found
+                
+                // Fling should prioritize non-berry items. Makes a list of non berry items first and if none are found, makes a list of berries (Multi)
+                for (i = 0; i < MAX_MON_ITEMS; i++)
+                {
+                    if (gBattleMons[cv->battlerAtk].items[i] != ITEM_NONE && GetItemPocket(gBattleMons[cv->battlerAtk].items[i]) != POCKET_BERRIES && CanBattlerGetOrLoseItem(cv->battlerAtk, se->effectBattler, gBattleMons[cv->battlerAtk].items[i]))
+                    {
+                        if (targetableSlots[0] != MAX_MON_ITEMS)
+                            index++;
+                        targetableSlots[index] = i;
+                    }
+                }
+                // Rerun selection if no non-berry items found to make a berry list.
+                if (targetableSlots[0] == MAX_MON_ITEMS)
+                {
+                    for (i = 0; i < MAX_MON_ITEMS; i++)
+                    {
+                        if (gBattleMons[cv->battlerAtk].items[i] != ITEM_NONE && CanBattlerGetOrLoseItem(cv->battlerAtk, cv->battlerAtk, gBattleMons[cv->battlerAtk].items[i]))
+                        {
+                            if (targetableSlots[0] != MAX_MON_ITEMS)
+                                index++;
+                            targetableSlots[index] = i;
+                        }
+                    }
+                }
+
+                if (targetableSlots[0] != MAX_MON_ITEMS)
+                {
+                    //slot = gLastItemSlot = targetableSlots[0]; // Proper order selection
+                    slot = gLastItemSlot = GetSlot(targetableSlots, index); // B_MULTI_ITEM_ORDER order
+                    gLastUsedItem = GetSlotHoldItem(cv->battlerAtk, slot, TRUE);
+                }
+                else
+                    gLastUsedItem = ITEM_NONE;
+
+                gBattleStruct->flungItem = FLUNG_ITEM_REMOVE;
+                item = gBattleStruct->flingItem = gLastUsedItem;
+                break;
         case FLUNG_ITEM_REMOVE:
         case FLUNG_ITEM_REMOVED:
             gBattleStruct->flungItem = FLUNG_ITEM_REMOVED;
@@ -1351,7 +1391,6 @@ static void HandleSetEffectBeatUpMessage(struct BattleCalcValues *cv, struct Set
 
 static void HandleSetEffectItemMessage(struct BattleCalcValues *cv, struct SetEffect *se)
 {
-    gLastUsedItem = gBattleMons[se->effectBattler].item;
     BattleScriptPush(se->script);
 
     if (se->effectBattler == cv->battlerAtk)

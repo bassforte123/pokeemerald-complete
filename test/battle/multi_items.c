@@ -13,7 +13,6 @@ SINGLE_BATTLE_TEST("Multi - IsOnSwitchInFirstTurnActivation")
     } SCENE {
         // Since only one item activates per timing window, both battlers activate one item on initial switch-in then one more after their turns.
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, player);
-        MESSAGE("Wobbuffet restored its health using its Oran Berry!");
         HP_BAR(player);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, opponent);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
@@ -55,13 +54,12 @@ SINGLE_BATTLE_TEST("Multi - Life Orb and Shell Bell stack")
         else if (maxHp == 20) // Shell Bell
         {
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
-            MESSAGE("Wobbuffet restored a little HP using its Shell Bell!");
             HP_BAR(player);
         }
         else if (maxHp == 100) // Life Orb
         {
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
-            MESSAGE("Wobbuffet was hurt by its Life Orb!");
+            MESSAGE("Wobbuffet lost some of its HP!");
             HP_BAR(player);
         }
     } THEN {
@@ -139,10 +137,8 @@ SINGLE_BATTLE_TEST("Multi - Leftovers and Black Sludge can stack")
     } SCENE {
         if((item1 == ITEM_BLACK_SLUDGE || item2 == ITEM_BLACK_SLUDGE) && species != SPECIES_GRIMER) //Black Sludge damages
             MESSAGE("Wobbuffet was hurt by the Black Sludge!");
-        else if ((item1 == ITEM_BLACK_SLUDGE || item2 == ITEM_BLACK_SLUDGE) && species == SPECIES_GRIMER) //Black Sludge heals
-            MESSAGE("Grimer restored a little HP using its Black Sludge!");
         else
-            MESSAGE("Wobbuffet restored a little HP using its Leftovers!");
+            HP_BAR(player);
     } THEN {
         if((item1 == ITEM_BLACK_SLUDGE || item2 == ITEM_BLACK_SLUDGE) && species != SPECIES_GRIMER)
             EXPECT_EQ(player->hp, 44); //Black Sludge damage + Leftovers heal
@@ -271,7 +267,7 @@ SINGLE_BATTLE_TEST("Multi - OnTargetAfterHit general item check")
         OPPONENT(SPECIES_WOBBUFFET){ Items(ITEM_SNOWBALL, ITEM_JABOCA_BERRY); }
     } WHEN {
         TURN { MOVE(player, MOVE_AQUA_JET); MOVE(opponent, MOVE_AQUA_JET); }
-        TURN { MOVE(player, MOVE_ICY_WIND); MOVE(opponent, MOVE_THUNDERSHOCK); }
+        TURN { MOVE(player, MOVE_ICY_WIND); MOVE(opponent, MOVE_ELECTRO_BALL); }
         TURN { SWITCH(opponent, 1); MOVE(player, MOVE_ICY_WIND); }
         TURN { MOVE(player, MOVE_SCRATCH); }
     } SCENE {
@@ -287,7 +283,7 @@ SINGLE_BATTLE_TEST("Multi - OnTargetAfterHit general item check")
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, opponent);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
         MESSAGE("The Snowball boosted the opposing Wobbuffet's Attack!");
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_THUNDERSHOCK, opponent);     
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ELECTRO_BALL, opponent);     
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
         MESSAGE("The Cell Battery boosted Wobbuffet's Attack!");
@@ -597,7 +593,6 @@ SINGLE_BATTLE_TEST("Multi - Shell Bell can stack if dupes enabled")
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DRAGON_RAGE, player);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
-        MESSAGE("Wobbuffet restored a little HP using its Shell Bell!");
         HP_BAR(player, captureDamage: &damage);
     } FINALLY {
         if (dupe)
@@ -647,7 +642,6 @@ SINGLE_BATTLE_TEST("Multi - Leftovers can stack if dupes enabled")
     } WHEN {
         TURN { }
     } SCENE {
-        MESSAGE("Wobbuffet restored a little HP using its Leftovers!");
     } FINALLY {
         if (dupe)
             EXPECT_EQ(player->hp, 62);
@@ -674,7 +668,7 @@ SINGLE_BATTLE_TEST("Multi - Black Sludge can stack if dupes enabled")
         TURN { }
     } SCENE {
         if (species == SPECIES_GRIMER)
-            MESSAGE("Grimer restored a little HP using its Black Sludge!");
+            HP_BAR(player);
         else
             MESSAGE("Wobbuffet was hurt by the Black Sludge!");
     } FINALLY {
@@ -1028,19 +1022,19 @@ SINGLE_BATTLE_TEST("Multi - Light Clay effect stacks when dupes enabled")
         ANIMATION(ANIM_TYPE_MOVE, MOVE_AURORA_VEIL, opponent);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-        MESSAGE("The opposing team's Light Screen wore off!");
+        MESSAGE("The opposing side's Light Screen wore off!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-        MESSAGE("The opposing team's Reflect wore off!");
+        MESSAGE("The opposing side's Reflect wore off!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-        MESSAGE("The opposing team's Aurora Veil wore off!");
+        MESSAGE("The opposing side's Aurora Veil wore off!");
         if (!dupe)
         {
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-            MESSAGE("Your team's Light Screen wore off!");
+            MESSAGE("Your side's Light Screen wore off!");
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-            MESSAGE("Your team's Reflect wore off!");
+            MESSAGE("Your side's Reflect wore off!");
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-            MESSAGE("Your team's Aurora Veil wore off!");
+            MESSAGE("Your side's Aurora Veil wore off!");
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
@@ -1051,11 +1045,11 @@ SINGLE_BATTLE_TEST("Multi - Light Clay effect stacks when dupes enabled")
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-            MESSAGE("Your team's Light Screen wore off!");
+            MESSAGE("Your side's Light Screen wore off!");
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-            MESSAGE("Your team's Reflect wore off!");
+            MESSAGE("Your side's Reflect wore off!");
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-            MESSAGE("Your team's Aurora Veil wore off!");
+            MESSAGE("Your side's Aurora Veil wore off!");
         }
     }
 }

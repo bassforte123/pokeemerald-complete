@@ -7011,11 +7011,8 @@ void CreateMonFromTemplate(struct Pokemon *mon, const struct PokemonTemplate *mo
 
     enum Item heldItem;
     
-    for(int i = 0; i < MAX_MON_ITEMS; i++)
-    {
-        heldItem = ResolveHeldItem(monTemplate->heldItem[i]);
-        SetMonData(mon, MON_DATA_HELD_ITEM + i, &heldItem);
-    }
+    heldItem = ResolveHeldItem(monTemplate->heldItem);
+    SetMonData(mon, MON_DATA_HELD_ITEM + 0, &heldItem);
 
     if (monTemplate->doNotUseDefaultBall)
     {

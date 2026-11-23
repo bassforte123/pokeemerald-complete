@@ -508,16 +508,18 @@ DOUBLE_BATTLE_TEST("Sticky Web setter has their speed lowered with Mirror Armor 
 
 #define BATTLER_OPPONENT (opponentSetUpper == 0 ? opponentLeft : opponentRight)
 #define BATTLER_PLAYER (playerSetUpper == 0 ? playerLeft : playerRight)
-DOUBLE_BATTLE_TEST("Sticky Web has correct interactions with Mirror Armor - the battler which set up Sticky Web has its Speed lowered instead (Items)")
+
+DOUBLE_BATTLE_TEST("Sticky Web has correct interactions with Mirror Armor - the battler which set up Sticky Web has its Speed lowered instead (Gen8) (Items)")
 {
     u8 playerSetUpper, opponentSetUpper; // 0 left, 1 right
 
-    PARAMETRIZE {playerSetUpper = 0; opponentSetUpper = 0; }
-    PARAMETRIZE {playerSetUpper = 0; opponentSetUpper = 1; }
-    PARAMETRIZE {playerSetUpper = 1; opponentSetUpper = 0; }
-    PARAMETRIZE {playerSetUpper = 1; opponentSetUpper = 1; }
+    PARAMETRIZE { playerSetUpper = 0; opponentSetUpper = 0; }
+    PARAMETRIZE { playerSetUpper = 0; opponentSetUpper = 1; }
+    PARAMETRIZE { playerSetUpper = 1; opponentSetUpper = 0; }
+    PARAMETRIZE { playerSetUpper = 1; opponentSetUpper = 1; }
 
     GIVEN {
+        WITH_CONFIG(B_MIRROR_ARMOR_STICKY_WEB, GEN_8);
         PLAYER(SPECIES_SQUIRTLE);
         PLAYER(SPECIES_CHARMANDER);
         PLAYER(SPECIES_CORVIKNIGHT) { Ability(ABILITY_MIRROR_ARMOR); Items(ITEM_PECHA_BERRY, ITEM_IRON_BALL); } // Iron Ball, so that flying type Corviknight is affected by Sticky Web.

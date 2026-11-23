@@ -175,7 +175,7 @@ SINGLE_BATTLE_TEST("Fairy Lock does not prevent switch out via Red Card (Items)"
         MESSAGE("Wynaut was dragged out!");
     } THEN {
         EXPECT_EQ(player->species, SPECIES_WYNAUT);
-        EXPECT_EQ(opponent->items[0], ITEM_NONE);
+        EXPECT_EQ(opponent->items[1], ITEM_NONE);
     }
 }
 #endif

@@ -157,6 +157,12 @@ void CreateScriptedDoubleWildMon(enum Species species1, u8 level1, enum Item ite
         RANDOM_UNOWN_LETTER);
     CreateMonWithIVs(&gParties[B_TRAINER_OPPONENT_A][0], species1, level1, personality, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
     GiveMonInitialMoveset(&gParties[B_TRAINER_OPPONENT_A][0]);
+    if (item)
+    {
+        heldItem1[0] = item;
+        heldItem1[1] = item >> 8;
+        SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_HELD_ITEM, heldItem1);
+    }
     if (item1)
     {
         heldItem1[0] = item1;
@@ -408,7 +414,7 @@ u32 ScriptGiveMon(enum Species species, u8 level, enum Item item, enum Item item
         heldItem[1] = item >> 8;
         SetMonData(&mon, MON_DATA_HELD_ITEM, heldItem);
     }
-    if (item)
+    if (item2)
     {
         heldItem2[0] = item2;
         heldItem2[1] = item2 >> 8;
@@ -434,8 +440,8 @@ void ScrCmd_createmon(struct ScriptContext *ctx)
     monTemplate.level        = VarGet(ScriptReadHalfword(ctx));
 
     u32 flags                 = ScriptReadWord(ctx);
-    monTemplate.heldItem[0]     = PARSE_FLAG(0, ITEM_NONE);
-    monTemplate.heldItem[1]     = PARSE_FLAG(27, ITEM_NONE);
+    monTemplate.heldItem     = PARSE_FLAG(0, ITEM_NONE);
+
     if (flags & (1 << 1))
     {
         monTemplate.ball = VarGet(ScriptReadHalfword(ctx));

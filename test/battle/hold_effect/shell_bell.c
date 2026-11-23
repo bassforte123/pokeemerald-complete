@@ -684,8 +684,8 @@ SINGLE_BATTLE_TEST("A Pokémon that steals a Shell Bell with Thief or Covet reco
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
         HP_BAR(player, captureDamage: &results[i].recovery);
     } THEN {
-        EXPECT_EQ(player->item, ITEM_SHELL_BELL);
-        EXPECT_EQ(opponent->item, ITEM_NONE);
+        EXPECT_EQ(player->items[1], ITEM_SHELL_BELL);
+        EXPECT_EQ(opponent->items[1], ITEM_NONE);
         EXPECT_EQ(results[i].damage / 8, -results[i].recovery);
     }
 }
@@ -708,8 +708,8 @@ SINGLE_BATTLE_TEST("A Pokémon that steals a Shell Bell with Magician recovers H
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
         HP_BAR(player, captureDamage: &recovery);
     } THEN {
-        EXPECT_EQ(player->item, ITEM_SHELL_BELL);
-        EXPECT_EQ(opponent->item, ITEM_NONE);
+        EXPECT_EQ(player->items[1], ITEM_SHELL_BELL);
+        EXPECT_EQ(opponent->items[1], ITEM_NONE);
         EXPECT_EQ(damage / 8, -recovery);
     }
 }

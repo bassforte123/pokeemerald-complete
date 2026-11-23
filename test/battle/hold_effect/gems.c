@@ -200,7 +200,7 @@ SINGLE_BATTLE_TEST("Gem is not consumed when using Struggle (Items)", s16 damage
         ANIMATION(ANIM_TYPE_MOVE, MOVE_STRUGGLE, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } THEN {
-        EXPECT_EQ(player->item, item);
+        EXPECT_EQ(player->items[1], item);
     } FINALLY {
         for (u32 j = 0; j < ARRAY_COUNT(sStruggleGemItems); j++)
             EXPECT_EQ(results[0].damage, results[j + 1].damage);

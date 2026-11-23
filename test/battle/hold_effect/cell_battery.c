@@ -155,7 +155,7 @@ SINGLE_BATTLE_TEST("Cell Battery raises Attack by one stage and is consumed when
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
     } THEN {
         EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + expectedDelta);
-        EXPECT_EQ(player->item, ITEM_NONE);
+        EXPECT_EQ(player->items[1], ITEM_NONE);
     }
 }
 
@@ -177,7 +177,7 @@ SINGLE_BATTLE_TEST("Magic Room and Embargo prevent Cell Battery from activating 
         TURN { MOVE(opponent, MOVE_THUNDER_SHOCK); }
     } THEN {
         EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE);
-        EXPECT_EQ(player->item, ITEM_CELL_BATTERY);
+        EXPECT_EQ(player->items[1], ITEM_CELL_BATTERY);
     }
 }
 

@@ -620,7 +620,10 @@ void InheritIVs(struct Pokemon *egg, struct DayCare *daycare)
     u32 powerItemCount = 0;
     u8 selectedIvs[5] = {0};
     u8 availableIVs[NUM_STATS];
-    enum Item item = ITEM_NONE;
+    u8 parentItemSlot[2];
+
+    for ( j = 0; j < MAX_MON_ITEMS; j++)
+        parentItemSlot[j] = MAX_MON_ITEMS;
 
     u32 randParents = RandomUniform(RNG_DAYCARE_PICK_IVS_PARENT, 0, 31); // 2^5 1 parent/bit for each selected stat, -1 because 0 is included
     u32 randIv = RandomUniform(RNG_DAYCARE_INHERITED_STATS, 0, 719); // 6! is the maximum number of stat combination, -1 because 0 is included
@@ -632,34 +635,37 @@ void InheritIVs(struct Pokemon *egg, struct DayCare *daycare)
 
     u32 howManyIVs = 3;
 
-    for ( j = 0; j < MAX_MON_ITEMS; j++)
+    for (i = 0; i < DAYCARE_MON_COUNT; i++)
     {
-        for (i = 0; i < DAYCARE_MON_COUNT; i++)
+        for ( j = 0; j < MAX_MON_ITEMS; j++)
         {
-            item = GetBoxMonData(&daycare->mons[i].mon, MON_DATA_HELD_ITEM + j);
-        
+            enum Item item = GetBoxMonData(&daycare->mons[i].mon, MON_DATA_HELD_ITEM + j);
             if (item == ITEM_DESTINY_KNOT)
                 howManyIVs = 5;
             if (GetItemHoldEffect(item) == HOLD_EFFECT_POWER_ITEM)
             {
-                slot = i;
-                powerStat = GetItemSecondaryId(item);
-                powerItemCount++;
+                if (parentItemSlot[i] == MAX_MON_ITEMS) // Only record first Power Item per parent
+                {
+                    parentItemSlot[i] = j;
+                    slot = i;
+                    powerStat = GetItemSecondaryId(item);
+                    powerItemCount++;
+                }
             }
         }
-        if (powerItemCount > 0)
+    }
+    if (powerItemCount > 0)
+    {
+        if (powerItemCount == 2)
         {
-            if (powerItemCount == 2)
-            {
-                slot = randParents & 1;
-                randParents >>= 1;
-                powerStat = GetItemSecondaryId(GetBoxMonData(&daycare->mons[slot].mon, MON_DATA_HELD_ITEM + j));
-            }
-            iv = GetBoxMonData(&daycare->mons[slot].mon, MON_DATA_HP_IV + powerStat);
-            SetMonData(egg, MON_DATA_HP_IV + powerStat, &iv);
-            RemoveIVIndexFromList(availableIVs, powerStat);
-            start++;
+            slot = randParents & 1;
+            randParents >>= 1;
+            powerStat = GetItemSecondaryId(GetBoxMonData(&daycare->mons[slot].mon, MON_DATA_HELD_ITEM + parentItemSlot[slot]));
         }
+        iv = GetBoxMonData(&daycare->mons[slot].mon, MON_DATA_HP_IV + powerStat);
+        SetMonData(egg, MON_DATA_HP_IV + powerStat, &iv);
+        RemoveIVIndexFromList(availableIVs, powerStat);
+        start++;
     }
 
     for (i = start; i < howManyIVs; i++)

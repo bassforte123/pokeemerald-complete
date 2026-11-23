@@ -140,7 +140,7 @@ struct PokemonSubstruct0
     enum Item heldItem:10; // 1023 items.
     u16 pokeball:6; // 63 balls.
     u32 experience:21;
-    u32 heldItem2:10; // 1023 items.
+    enum Item heldItem2:10; // 1023 items.
     u32 unused_04:1;
     u8 ppBonuses;
     u8 friendship;
@@ -536,7 +536,7 @@ struct SpeciesInfo /*0xC4*/
 struct PokemonTemplate
 {
     u16 species;
-    u16 heldItem[MAX_MON_ITEMS_INTERNAL];
+    u16 heldItem;
     u16 level;
     u16 ball;
     u16 gender;

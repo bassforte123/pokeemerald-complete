@@ -136,7 +136,7 @@ SINGLE_BATTLE_TEST("Magic Room and Embargo remove Choice Specs' move lock (Items
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WATER_GUN, player);
     } THEN {
-        EXPECT_EQ(player->item, ITEM_CHOICE_SPECS);
+        EXPECT_EQ(player->items[1], ITEM_CHOICE_SPECS);
     }
 }
 #endif

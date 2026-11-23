@@ -2677,6 +2677,8 @@ static enum CancelerResult CancelerDamageCalc(struct BattleCalcValues *cv)
         .useStoredTypeEffectiveness = TRUE,
     };
 
+    enum Item heldGem = ITEM_NONE;
+
     for (enum BattlerId battlerDef = 0; battlerDef < gBattlersCount; battlerDef++)
     {
         if (ShouldSkipBattlerForDamage(cv->battlerAtk, battlerDef))
@@ -2686,13 +2688,26 @@ static enum CancelerResult CancelerDamageCalc(struct BattleCalcValues *cv)
         gBattleStruct->moveDamage[battlerDef] = CalculateMoveDamage(&ctx);
     }
 
-    if (gSpecialStatuses[cv->battlerAtk].gemBoost
-     && gBattleMons[cv->battlerAtk].item
-     && IsAnyTargetAffected())
+    if (gSpecialStatuses[gBattlerAttacker].gemBoost)
     {
-        BattleScriptCall(BattleScript_GemActivates);
-        gLastUsedItem = gBattleMons[cv->battlerAtk].item;
-        return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
+        for(int i = 0; i < MAX_MON_ITEMS; i++)
+        {
+            if (GetBattlerItemHoldEffect(gBattlerAttacker, gBattleMons[gBattlerAttacker].items[i]) == HOLD_EFFECT_GEMS
+            && GetBattleMoveType(gCurrentMove) == GetItemSecondaryId(gBattleMons[gBattlerAttacker].items[i]))
+                {
+                    heldGem = gBattleMons[gBattlerAttacker].items[i];
+                    break;
+                }
+        }
+
+        if (gSpecialStatuses[gBattlerAttacker].gemBoost
+            && heldGem != ITEM_NONE
+            && IsAnyTargetAffected())
+        {
+            BattleScriptCall(BattleScript_GemActivates);
+            gLastUsedItem = heldGem;
+            return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
+        }
     }
 
     return CANCELER_RESULT_SUCCESS;
@@ -2757,10 +2772,27 @@ static enum CancelerResult CancelerPreAnimActivations(struct BattleCalcValues *c
                 gSpecialStatuses[battlerDef].berryReduced = FALSE;
                 continue;
             }
-
-            gBattleScripting.battler = battlerDef;
-            BattleScriptCall(BattleScript_BerryReduceAnimation);
-            return CANCELER_RESULT_RUN_SCRIPT;
+            u32 itemDef = ITEM_NONE;
+                if (gSpecialStatuses[battlerDef].berryReducedType != 0)
+                {
+                    for (int i = 0; i < MAX_MON_ITEMS; i++)
+                    {
+                        if (GetItemHoldEffect(gBattleMons[battlerDef].items[i]) == HOLD_EFFECT_RESIST_BERRY
+                        && (GetBattlerItemHoldEffectParam(battlerDef, gBattleMons[battlerDef].items[i]) == gSpecialStatuses[battlerDef].berryReducedType))
+                        {
+                            itemDef = GetSlotHoldItem(battlerDef, i, TRUE);
+                            break;
+                        }
+                    }
+                    if (itemDef != ITEM_NONE)
+                    {
+                        //gSpecialStatuses[battlerDef].berryReducedType = 0;  //Makes sure only one berry is used (multi)
+                        gBattleScripting.battler = battlerDef;
+                        gLastUsedItem = itemDef;
+                        BattleScriptCall(BattleScript_BerryReduceAnimation);
+                        return CANCELER_RESULT_RUN_SCRIPT;
+                    }
+                }
         }
         gBattleStruct->eventState.moveEndBlock++;
     default:
@@ -3452,8 +3484,26 @@ static enum MoveEndResult MoveEndResistBerryMessage(struct BattleCalcValues *cv)
     if (gSpecialStatuses[cv->battlerDef].berryReduced
      && !gSpecialStatuses[cv->battlerDef].berryReducedMessagePrinted)
     {
+        u32 itemDef = ITEM_NONE;
+        if (gSpecialStatuses[cv->battlerDef].berryReducedType != 0)
+        {
+            for (int i = 0; i < MAX_MON_ITEMS; i++)
+            {
+                if (GetItemHoldEffect(gBattleMons[cv->battlerDef].items[i]) == HOLD_EFFECT_RESIST_BERRY
+                && (GetBattlerItemHoldEffectParam(cv->battlerDef, gBattleMons[cv->battlerDef].items[i]) == gSpecialStatuses[cv->battlerDef].berryReducedType))
+                {
+                    
+                    itemDef = GetSlotHoldItem(cv->battlerDef, i, TRUE);
+                    break;
+                }
+            }
+            if (itemDef != ITEM_NONE)
+            {
+                gLastUsedItem = itemDef;
+            }
+        }
+
         gBattleScripting.battler = cv->battlerDef;
-        gLastUsedItem = gBattleMons[cv->battlerDef].item;
         GetBattlerPartyState(cv->battlerDef)->ateBerry = TRUE;
         gSpecialStatuses[cv->battlerDef].berryReducedMessagePrinted = TRUE;
         BattleScriptCall(BattleScript_BerryReduceDmg);

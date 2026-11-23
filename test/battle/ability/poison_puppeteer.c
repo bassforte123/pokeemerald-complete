@@ -382,13 +382,13 @@ DOUBLE_BATTLE_TEST("Poison Puppeteer does not leak confusion to second target (T
 #endif
 
 #if MAX_MON_ITEMS > 1
-SINGLE_BATTLE_TEST("Poison Puppeteer consumes its pending target after triggering (Traits)")
+SINGLE_BATTLE_TEST("Poison Puppeteer consumes its pending target after triggering (Items)")
 {
     GIVEN {
         ASSUME(GetMoveStrikeCount(MOVE_TWINEEDLE) == 2);
         ASSUME(MoveHasAdditionalEffect(MOVE_TWINEEDLE, MOVE_EFFECT_POISON));
         ASSUME(gItemsInfo[ITEM_PERSIM_BERRY].holdEffect == HOLD_EFFECT_CURE_CONFUSION);
-        PLAYER(SPECIES_PECHARUNT) { Ability(ABILITY_LIGHT_METAL); Innates(ABILITY_POISON_PUPPETEER); }
+        PLAYER(SPECIES_PECHARUNT) { Ability(ABILITY_POISON_PUPPETEER); }
         OPPONENT(SPECIES_WOBBUFFET) { Items(ITEM_NUGGET, ITEM_PERSIM_BERRY); }
     } WHEN {
         TURN { MOVE(player, MOVE_TWINEEDLE, WITH_RNG(RNG_SECONDARY_EFFECT, TRUE)); }

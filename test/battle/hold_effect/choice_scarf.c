@@ -154,7 +154,7 @@ SINGLE_BATTLE_TEST("Magic Room and Embargo remove Choice Scarf's move lock (Item
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WATER_GUN, player);
     } THEN {
-        EXPECT_EQ(player->item, ITEM_CHOICE_SCARF);
+        EXPECT_EQ(player->items[1], ITEM_CHOICE_SCARF);
     }
 }
 #endif
