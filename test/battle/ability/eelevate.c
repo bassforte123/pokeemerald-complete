@@ -431,7 +431,7 @@ DOUBLE_BATTLE_TEST("Eelevate does not cause single remaining target to take high
     GIVEN {
         PLAYER(SPECIES_REGIROCK)  { Speed(1); }
         PLAYER(SPECIES_WOBBUFFET) { Speed(4); }
-        PLAYER(SPECIES_EELEKTROSS_MEGA) { Ability(ABILITY_LIGHT_METAL); Innates(ABILITY_EELEVATE); Speed(3); }
+        OPPONENT(SPECIES_EELEKTROSS_MEGA) { Ability(ABILITY_LIGHT_METAL); Innates(ABILITY_EELEVATE); Speed(3); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
     } WHEN {
         TURN { MOVE(playerRight, MOVE_CELEBRATE); MOVE(playerLeft, MOVE_EARTHQUAKE); }

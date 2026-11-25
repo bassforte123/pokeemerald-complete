@@ -674,10 +674,10 @@ SINGLE_BATTLE_TEST("Mega Sol: Solar Beam does not need a charging turn if user h
     GIVEN {
         ASSUME(GetMoveEffect(MOVE_SOLARBEAM) == EFFECT_SOLAR_BEAM);
         ASSUME(GetMoveType(MOVE_SOLARBEAM) == TYPE_GRASS);
-        PLAYER(SPECIES_MEGANIUM) { Ability(ABILITY_OVERGROW); Innates(ABILITY_MEGA_SOL); Speed(999); }
+        PLAYER(SPECIES_MEGANIUM_MEGA) { Ability(ABILITY_OVERGROW); Innates(ABILITY_MEGA_SOL); Speed(999); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
     } WHEN {
-        TURN { MOVE(opponent, MOVE_SUNNY_DAY); MOVE(player, MOVE_SOLAR_BEAM, gimmick: GIMMICK_MEGA); }
+        TURN { MOVE(opponent, MOVE_SUNNY_DAY); MOVE(player, MOVE_SOLAR_BEAM); }
         TURN { MOVE(player, MOVE_SOLAR_BEAM); }
     } SCENE {
         ABILITY_POPUP(player, ABILITY_MEGA_SOL);

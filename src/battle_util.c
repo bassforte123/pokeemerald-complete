@@ -2126,7 +2126,7 @@ enum WeatherFailure TryChangeBattleWeather(enum BattlerId battler, u32 battleWea
     return WEATHER_FAILURE_SUCCESS;
 }
 
-bool32 TryChangeBattleTerrain(enum BattlerId battler, enum BattleTerrain terrain)
+bool32 TryChangeBattleTerrain(enum BattlerId battler, enum BattleTerrain terrain, bool32 viaAbility)
 {
     if (terrain == B_TERRAIN_NONE || terrain == gFieldTimers.terrain)
         return FALSE;
@@ -2137,7 +2137,8 @@ bool32 TryChangeBattleTerrain(enum BattlerId battler, enum BattleTerrain terrain
     if (gFieldTimers.terrain != terrain)
     {
         gFieldTimers.terrain = terrain;
-        gBattleCommunication[MULTISTRING_CHOOSER] = gBattleTerrainInfo[terrain].startMessage;
+        if (!viaAbility) // Abilities have this string baked in (Multi)
+            gBattleCommunication[MULTISTRING_CHOOSER] = gBattleTerrainInfo[terrain].startMessage;
 
         for (enum BattlerId i = 0; i < gBattlersCount; i++)
         {
@@ -3110,7 +3111,19 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
     enum Ability ability = ABILITY_NONE;
 
     enum Ability battlerTraits[MAX_MON_TRAITS];
-    STORE_BATTLER_TRAITS(battler);
+
+    // Prevents innates from being reused during Ability Change moves like Worry Seed (Traits)
+    if (!gDontSwitchInTraits || (caseID != ABILITYEFFECT_ON_SWITCHIN))
+    {
+        STORE_BATTLER_TRAITS(battler);
+    }
+    else
+    {  
+        battlerTraits[0] = GetBattlerAbility(battler); //Prevent moves like Worry Seed from refreshing traits
+        for (i = 1; i < MAX_MON_TRAITS; i++)
+            battlerTraits[i] = ABILITY_NONE;
+    }
+
     u8 slot;
 
     if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
@@ -3378,7 +3391,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DRIZZLE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-        //    gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_RAIN))
             {
                 PushTraitStack(battler, ABILITY_DRIZZLE);
@@ -3429,7 +3442,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
          && shouldAbilityTrigger)
         {
             gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if (TryChangeBattleTerrain(battler, B_TERRAIN_ELECTRIC))
+            if (TryChangeBattleTerrain(battler, B_TERRAIN_ELECTRIC, TRUE))
                 effect += CommonSwitchInAbilities(battler, ABILITY_ELECTRIC_SURGE, traitCheck, BattleScript_ElectricSurgeActivates);
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_HADRON_ENGINE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
@@ -3438,28 +3451,28 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
             if (gFieldTimers.terrain == B_TERRAIN_ELECTRIC)
                 effect += CommonSwitchInAbilities(battler, ABILITY_HADRON_ENGINE, traitCheck,BattleScript_HadronEngineActivatesInTerrain);
-            else if(TryChangeBattleTerrain(battler, B_TERRAIN_ELECTRIC))
+            else if(TryChangeBattleTerrain(battler, B_TERRAIN_ELECTRIC, TRUE))
                 effect += CommonSwitchInAbilities(battler, ABILITY_HADRON_ENGINE, traitCheck, BattleScript_HadronEngineActivates);
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_GRASSY_SURGE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
             gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if(TryChangeBattleTerrain(battler, B_TERRAIN_GRASSY))
+            if(TryChangeBattleTerrain(battler, B_TERRAIN_GRASSY, TRUE))
                 effect += CommonSwitchInAbilities(battler, ABILITY_GRASSY_SURGE, traitCheck, BattleScript_GrassySurgeActivates);
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_MISTY_SURGE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
             gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE; 
-            if(TryChangeBattleTerrain(battler, B_TERRAIN_MISTY))
+            if(TryChangeBattleTerrain(battler, B_TERRAIN_MISTY, TRUE))
                 effect += CommonSwitchInAbilities(battler, ABILITY_MISTY_SURGE, traitCheck, BattleScript_MistySurgeActivates);
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_PSYCHIC_SURGE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
             gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE; 
-            if(TryChangeBattleTerrain(battler, B_TERRAIN_PSYCHIC))
+            if(TryChangeBattleTerrain(battler, B_TERRAIN_PSYCHIC, TRUE))
                 effect += CommonSwitchInAbilities(battler, ABILITY_PSYCHIC_SURGE, traitCheck, BattleScript_PsychicSurgeActivates);
         }
 
@@ -3603,6 +3616,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             gEffectBattler = gBattlerAbility = battler;
             effect += CommonSwitchInAbilities(battler, ABILITY_EMBODY_ASPECT_CORNERSTONE_MASK, traitCheck, BattleScript_AbilityStatChangeDEF);
         }
+        gDontSwitchInTraits = FALSE;
         break;
     case ABILITYEFFECT_SWITCH_IN_FORM_CHANGE:
         ability = ABILITY_NONE;
@@ -4446,7 +4460,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         }
         if (SearchTraits(battlerTraits, ABILITY_SEED_SOWER)
          && IsBattlerTurnDamaged(gBattlerTarget, EXCLUDING_SUBSTITUTES)
-         && TryChangeBattleTerrain(gBattlerTarget, B_TERRAIN_GRASSY ))
+         && TryChangeBattleTerrain(gBattlerTarget, B_TERRAIN_GRASSY, TRUE))
         {
             PushTraitStack(gBattlerTarget, ABILITY_SEED_SOWER);
             BattleScriptCall(BattleScript_SeedSowerActivates);

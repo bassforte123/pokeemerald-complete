@@ -135,7 +135,7 @@ SINGLE_BATTLE_TEST("Multi - Multiple stat changing abilities activating together
         TURN { }
     } SCENE {
         ABILITY_POPUP(player, ABILITY_UNNERVE);
-        MESSAGE("The opposing team is too nervous to eat Berries!");
+        MESSAGE("The opposing side is too nervous to eat Berries!");
         ABILITY_POPUP(player, ABILITY_PRESSURE);
         MESSAGE("Ekans is exerting its pressure!");
         ABILITY_POPUP(player, ABILITY_SUPERSWEET_SYRUP);
@@ -449,7 +449,7 @@ SINGLE_BATTLE_TEST("Multi - Switch-In abilities display text correctly 1")
         TURN { }
     } SCENE {
         ABILITY_POPUP(opponent, ABILITY_UNNERVE);
-        MESSAGE("Your team is too nervous to eat Berries!");
+        MESSAGE("Your side is too nervous to eat Berries!");
         ABILITY_POPUP(player, ABILITY_COMATOSE);
         MESSAGE("Reshiram is drowsing!");
         ABILITY_POPUP(player, ABILITY_TURBOBLAZE);
@@ -482,7 +482,7 @@ SINGLE_BATTLE_TEST("Multi - Switch-In abilities display text correctly 2")
         ABILITY_POPUP(player, ABILITY_AS_ONE_ICE_RIDER);
         MESSAGE("Xerneas has two Abilities!");
         ABILITY_POPUP(player, ABILITY_UNNERVE);
-        MESSAGE("The opposing team is too nervous to eat Berries!");
+        MESSAGE("The opposing side is too nervous to eat Berries!");
         ABILITY_POPUP(player, ABILITY_FAIRY_AURA);
         MESSAGE("Xerneas is radiating a fairy aura!");
         ABILITY_POPUP(player, ABILITY_DOWNLOAD);        
@@ -495,7 +495,7 @@ SINGLE_BATTLE_TEST("Multi - Switch-In abilities display text correctly 2")
         ABILITY_POPUP(opponent, ABILITY_FOREWARN);
         MESSAGE("Forewarn alerted the opposing Yveltal to Xerneas's Dazzling Gleam!");
         ABILITY_POPUP(opponent, ABILITY_FRISK);
-        MESSAGE("The opposing Yveltal frisked Xerneas and found its Oran Berry!");
+        MESSAGE("Xerneas was frisked, revealing its Oran Berry!");
         ABILITY_POPUP(opponent, ABILITY_ANTICIPATION);
         MESSAGE("The opposing Yveltal shuddered!");
     }
@@ -603,21 +603,17 @@ SINGLE_BATTLE_TEST("Multi - Return damage abilities stack correctly", s16 damage
     } SCENE {
         ABILITY_POPUP(player, ABILITY_ROUGH_SKIN);
         HP_BAR(opponent, captureDamage: &results[i].damage7);
-        MESSAGE("The opposing Infernape was hurt!");
         if (innate1 == ABILITY_IRON_BARBS)
         {
             ABILITY_POPUP(player, ABILITY_IRON_BARBS);
-            MESSAGE("The opposing Infernape was hurt!");
         }
         if (innate2 == ABILITY_AFTERMATH)
         {
             ABILITY_POPUP(player, ABILITY_AFTERMATH);
-            MESSAGE("The opposing Infernape was hurt!");
         }
         if (innate3 == ABILITY_INNARDS_OUT)
         {
             ABILITY_POPUP(player, ABILITY_INNARDS_OUT);
-            MESSAGE("The opposing Infernape was hurt!");
         }
     } FINALLY {
         EXPECT_GT(results[1].damage7, results[0].damage7);
@@ -839,7 +835,7 @@ SINGLE_BATTLE_TEST("Multi - Wind Rider negates Wind Power")
 
         MESSAGE("The opposing Wattrel used Tailwind!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAILWIND, opponent);
-        MESSAGE("The Tailwind blew from behind the opposing team!");
+        MESSAGE("A tailwind started blowing on the opposing side!");
         ABILITY_POPUP(opponent, ABILITY_WIND_RIDER);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
         MESSAGE("The opposing Wattrel's Attack rose!");
@@ -976,7 +972,7 @@ SINGLE_BATTLE_TEST("Multi - ABILITYEFFECT_ON_SWITCHIN abilities do not conflict 
         TURN { }
     } SCENE {
         ABILITY_POPUP(player, ABILITY_UNNERVE);
-        MESSAGE("The opposing team is too nervous to eat Berries!");
+        MESSAGE("The opposing side is too nervous to eat Berries!");
         ABILITY_POPUP(player, ABILITY_DOWNLOAD);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
         MESSAGE("Ditto's Sp. Atk rose!");
@@ -1013,7 +1009,7 @@ DOUBLE_BATTLE_TEST("Multi - ABILITYEFFECT_ON_SWITCHIN abilities do not conflict 
         // Turn 2 - Switch into Slowking
         MESSAGE("2 sent out Slowking!");
         ABILITY_POPUP(opponentRight, ABILITY_UNNERVE);
-        MESSAGE("Your team is too nervous to eat Berries!");
+        MESSAGE("Your side is too nervous to eat Berries!");
         ABILITY_POPUP(opponentRight, ABILITY_CURIOUS_MEDICINE);
         MESSAGE("The opposing Scolipede's stat changes were removed!");
         ABILITY_POPUP(opponentRight, ABILITY_HOSPITALITY);
@@ -1145,7 +1141,7 @@ SINGLE_BATTLE_TEST("Multi - ABILITYEFFECT_MOVE_END abilities do not conflict 1")
         MESSAGE("Mudsdale was burned!");
         STATUS_ICON(player, burn: TRUE);
         ABILITY_POPUP(opponent, ABILITY_IRON_BARBS);
-        MESSAGE("Mudsdale was hurt!");
+        HP_BAR(player);
         ABILITY_POPUP(opponent, ABILITY_TANGLING_HAIR);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
         MESSAGE("Mudsdale's Speed fell!");
@@ -1179,7 +1175,6 @@ SINGLE_BATTLE_TEST("Multi - ABILITYEFFECT_MOVE_END abilities do not conflict 2")
         MESSAGE("The opposing Zoroark's illusion wore off!");
         ABILITY_POPUP(opponent, ABILITY_ROUGH_SKIN);
         HP_BAR(player);
-        MESSAGE("Nidoqueen was hurt!");
         MESSAGE("The opposing Zoroark swapped Abilities with its target!");
     }
 }
@@ -1265,7 +1260,6 @@ SINGLE_BATTLE_TEST("Multi - ABILITYEFFECT_ENDTURN item Harvest and Pickup can wo
         MESSAGE("The opposing Ninetales's Pecha Berry cured its poison!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, player);
-        MESSAGE("Exeggutor restored its health using its Sitrus Berry!");
         HP_BAR(player);
         ABILITY_POPUP(player, ABILITY_HARVEST);
         MESSAGE("Exeggutor harvested its Sitrus Berry!");
@@ -1300,7 +1294,6 @@ WILD_BATTLE_TEST("Multi - ABILITYEFFECT_ENDTURN Ball Fetch does not conflict wit
         MESSAGE("The Normal Gem strengthened the wild Ninetales's power!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, player);
-        MESSAGE("Yamper restored its health using its Sitrus Berry!");
         HP_BAR(player);
         if (ability == ABILITY_HARVEST)
         {
@@ -1342,7 +1335,6 @@ WILD_BATTLE_TEST("Multi - ABILITYEFFECT_ENDTURN Harvest and Pickup take priority
         MESSAGE("The Normal Gem strengthened the wild Ninetales's power!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, player);
-        MESSAGE("Yamper restored its health using its Sitrus Berry!");
         HP_BAR(player);
         if (ability == ABILITY_HARVEST)
         {
@@ -1382,7 +1374,6 @@ SINGLE_BATTLE_TEST("Multi - ABILITYEFFECT_ENDTURN item Harvest and Pickup takes 
         MESSAGE("The opposing Ninetales's Pecha Berry cured its poison!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, player);
-        MESSAGE("Exeggutor restored its health using its Sitrus Berry!");
         HP_BAR(player);
         ABILITY_POPUP(player, ABILITY_HARVEST);
         MESSAGE("Exeggutor harvested its Sitrus Berry!");

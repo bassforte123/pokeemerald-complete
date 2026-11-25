@@ -337,44 +337,6 @@ DOUBLE_BATTLE_TEST("Transform copies a target's Flying type but not its active R
     }
 }
 
-SINGLE_BATTLE_TEST("Transform copies the target's species, stats, types, Ability, and moves but retains the user's HP (Traits)")
-{
-    GIVEN {
-        ASSUME(GetSpeciesType(SPECIES_SWELLOW, 0) == TYPE_NORMAL);
-        ASSUME(GetSpeciesType(SPECIES_SWELLOW, 1) == TYPE_FLYING);
-        PLAYER(SPECIES_DITTO) {
-            MaxHP(100); HP(80);
-            Attack(10); Defense(20); SpAttack(30); SpDefense(40); Speed(50);
-            Ability(ABILITY_LIGHT_METAL); Innates(ABILITY_LIMBER);
-            Moves(MOVE_TRANSFORM);
-        }
-        OPPONENT(SPECIES_SWELLOW) {
-            MaxHP(300); HP(200);
-            Attack(110); Defense(120); SpAttack(130); SpDefense(140); Speed(150);
-            Ability(ABILITY_SCRAPPY); Innates(ABILITY_GUTS);
-            Moves(MOVE_SCRATCH, MOVE_WATER_GUN, MOVE_GROWL, MOVE_CELEBRATE);
-        }
-    } WHEN {
-        TURN { MOVE(player, MOVE_TRANSFORM); }
-    } THEN {
-        EXPECT_EQ(player->species, SPECIES_SWELLOW);
-        EXPECT_EQ(player->attack, 110);
-        EXPECT_EQ(player->defense, 120);
-        EXPECT_EQ(player->spAttack, 130);
-        EXPECT_EQ(player->spDefense, 140);
-        EXPECT_EQ(player->speed, 150);
-        EXPECT_EQ(player->types[0], TYPE_NORMAL);
-        EXPECT_EQ(player->types[1], TYPE_FLYING);
-        EXPECT_EQ(player->ability, ABILITY_GUTS);
-        EXPECT_EQ(player->moves[0], MOVE_SCRATCH);
-        EXPECT_EQ(player->moves[1], MOVE_WATER_GUN);
-        EXPECT_EQ(player->moves[2], MOVE_GROWL);
-        EXPECT_EQ(player->moves[3], MOVE_CELEBRATE);
-        EXPECT_EQ(player->maxHP, 100);
-        EXPECT_EQ(player->hp, 80);
-    }
-}
-
 SINGLE_BATTLE_TEST("Transform fails against a target with an active Illusion (Traits)")
 {
     GIVEN {

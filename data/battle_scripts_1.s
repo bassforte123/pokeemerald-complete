@@ -1280,6 +1280,7 @@ BattleScript_EffectOverwriteAbility::
 	call BattleScript_TryRevertWeatherform
 	flushtextbox
 	tryendneutralizinggas
+	setbyte gDontSwitchInTraits, TRUE
 	switchinabilities BS_TARGET
 	goto BattleScript_MoveEnd
 

@@ -9736,7 +9736,7 @@ void BS_SetTerrain(void)
     }
     else if (terrain != B_TERRAIN_NONE)
     {
-        TryChangeBattleTerrain(gBattlerAttacker, terrain);
+        TryChangeBattleTerrain(gBattlerAttacker, terrain, FALSE);
         gBattlescriptCurrInstr = cmd->nextInstr;
     }
     else

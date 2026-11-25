@@ -1059,7 +1059,7 @@ static void HandleSetEffectTerrain(struct BattleCalcValues *cv, struct SetEffect
     default:
         break;
     }
-    if (TryChangeBattleTerrain(cv->battlerAtk, terrain))
+    if (TryChangeBattleTerrain(cv->battlerAtk, terrain, FALSE))
     {
         BattleScriptPush(se->script);
         gBattlescriptCurrInstr = BattleScript_MoveEffectSetTerrain;

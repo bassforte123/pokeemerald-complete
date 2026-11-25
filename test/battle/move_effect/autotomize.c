@@ -321,7 +321,7 @@ SINGLE_BATTLE_TEST("Autotomize's weight reduction is reset upon fainting (Traits
 {
     GIVEN {
         ASSUME(GetSpeciesWeight(SPECIES_DURALUDON) == 400);
-        PLAYER(SPECIES_DURALUDON) { Ability(ABILITY_LIGHT_METAL); Innates(ABILITY_STALWART); HP(1); }
+        PLAYER(SPECIES_DURALUDON) { Ability(ABILITY_MINUS); Innates(ABILITY_STALWART); HP(1); }
         PLAYER(SPECIES_RABSCA);
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {

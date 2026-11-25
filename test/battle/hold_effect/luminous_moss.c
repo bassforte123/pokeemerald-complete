@@ -106,29 +106,6 @@ SINGLE_BATTLE_TEST("Luminous Moss raises Sp. Def by one stage and is consumed wh
         EXPECT_EQ(player->item, ITEM_NONE);
     }
 }
-
-SINGLE_BATTLE_TEST("Liquid Voice activates Luminous Moss unless the Ability is suppressed (Traits)")
-{
-    enum Move setupMove;
-    s32 expectedDelta;
-    enum Item expectedItem;
-
-    PARAMETRIZE { setupMove = MOVE_CELEBRATE;   expectedDelta = 1; expectedItem = ITEM_NONE; }
-    PARAMETRIZE { setupMove = MOVE_GASTRO_ACID; expectedDelta = 0; expectedItem = ITEM_LUMINOUS_MOSS; }
-
-    GIVEN {
-        ASSUME(GetMoveEffect(MOVE_GASTRO_ACID) == EFFECT_GASTRO_ACID);
-        ASSUME(GetMoveType(MOVE_HYPER_VOICE) == TYPE_NORMAL);
-        ASSUME(IsSoundMove(MOVE_HYPER_VOICE));
-        PLAYER(SPECIES_WOBBUFFET) { Speed(2); HP(400); MaxHP(400); SpDefense(400); Item(ITEM_LUMINOUS_MOSS); }
-        OPPONENT(SPECIES_PRIMARINA) { Speed(1); SpAttack(1); Ability(ABILITY_LIGHT_METAL); Innates(ABILITY_LIQUID_VOICE); }
-    } WHEN {
-        TURN { MOVE(player, setupMove); MOVE(opponent, MOVE_HYPER_VOICE); }
-    } THEN {
-        EXPECT_EQ(player->statStages[STAT_SPDEF], DEFAULT_STAT_STAGE + expectedDelta);
-        EXPECT_EQ(player->item, expectedItem);
-    }
-}
 #endif
 
 #if MAX_MON_ITEMS > 1

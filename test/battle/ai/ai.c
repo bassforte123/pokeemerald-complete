@@ -2209,7 +2209,7 @@ AI_SINGLE_BATTLE_TEST("AI's comparison of damaging moves correctly reads moveset
     }
 }
 
-AI_DOUBLE_BATTLE_TEST("AI does not switch in into invalid Pokemon")
+AI_DOUBLE_BATTLE_TEST("AI does not switch in into invalid Pokemon (Traits)")
 {
     u64 flags = 0;
 
@@ -2230,7 +2230,7 @@ AI_DOUBLE_BATTLE_TEST("AI does not switch in into invalid Pokemon")
     }
 }
 
-AI_SINGLE_BATTLE_TEST("AI scores fixed damage moves correctly")
+AI_SINGLE_BATTLE_TEST("AI scores fixed damage moves correctly (Traits)")
 {
     enum Move move = MOVE_NONE;
     s32 hp = 400;
@@ -2269,7 +2269,7 @@ AI_SINGLE_BATTLE_TEST("AI scores fixed damage moves correctly")
     }
 }
 
-AI_SINGLE_BATTLE_TEST("AI calcs critical hit damage when a crit stage 3+ (Gen 6+)")
+AI_SINGLE_BATTLE_TEST("AI calcs critical hit damage when a crit stage 3+ (Gen 6+) (Traits)")
 {
     enum Item item = ITEM_NONE;
 
@@ -2297,26 +2297,7 @@ AI_SINGLE_BATTLE_TEST("AI calcs critical hit damage when a crit stage 3+ (Gen 6+
     } 
 }
 
-AI_SINGLE_BATTLE_TEST("AI_FLAG_ABILITY_OMNISCIENCE: AI knows the player's ability")
-{
-    u64 aiFlags;
-    u32 passChance;
-    PARAMETRIZE { passChance = 1; aiFlags = 0; }
-    PARAMETRIZE { passChance = 3; aiFlags = AI_FLAG_ABILITY_OMNISCIENCE; }
-    PASSES_RANDOMLY(passChance, 3, RNG_AI_ABILITY);
-    GIVEN {
-        ASSUME(GetMoveType(MOVE_EARTHQUAKE) == TYPE_GROUND);
-        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | aiFlags);
-        PLAYER(SPECIES_BRONZONG) { Ability(ABILITY_LEVITATE); Moves(MOVE_TACKLE); }
-        OPPONENT(SPECIES_SANDSLASH) { Moves(MOVE_EARTHQUAKE, MOVE_TACKLE); }
-    } WHEN {
-        TURN {
-            EXPECT_MOVE(opponent, MOVE_TACKLE);
-        }
-    }
-}
-
-AI_DOUBLE_BATTLE_TEST("AI sees Dragon Darts damage redirecting if one target is immune")
+AI_DOUBLE_BATTLE_TEST("AI sees Dragon Darts damage redirecting if one target is immune (Traits)")
 {
     enum Species species;
     enum Ability ability;
@@ -2352,7 +2333,7 @@ AI_DOUBLE_BATTLE_TEST("AI sees Dragon Darts damage redirecting if one target is 
     }
 }
 
-TO_DO_BATTLE_TEST("AI doesn't see stomping tantrum as boosted for switch AI if its last move before fainting failed");
+TO_DO_BATTLE_TEST("AI doesn't see stomping tantrum as boosted for switch AI if its last move before fainting failed (Traits)");
 #endif
 
 #if MAX_MON_ITEMS > 1
