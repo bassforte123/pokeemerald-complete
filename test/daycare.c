@@ -948,55 +948,6 @@ TEST("InheritIVs pick one parent at random to pass its power stat if two power i
         EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat1), 30);
 }
 
-TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped (Multi)")
-{
-    struct Pokemon egg;
-    CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
-
-    enum Item item0 = ITEM_NONE;
-    enum Item item1 = ITEM_NONE;
-    enum Item itemMulti = ITEM_POWER_WEIGHT;
-    u32 parent = 0;
-    for (enum Item j = ITEM_POWER_WEIGHT; j <= ITEM_POWER_ANKLET; j++)
-    {
-        for (enum Item k = ITEM_POWER_WEIGHT; k <= ITEM_POWER_ANKLET; k++)
-        {
-            PARAMETRIZE { item0 = j; item1 = k; parent = 0; }
-            PARAMETRIZE { item0 = j; item1 = k; parent = 1; }
-        }
-    }
-    SET_RNG(RNG_DAYCARE_PICK_IVS_PARENT, parent);
-    enum Stat powerStat0 = GetItemSecondaryId(item0);
-    enum Stat powerStat1 = GetItemSecondaryId(item1);
-
-    ZeroPlayerPartyMons();
-    memset(&gSaveBlock1Ptr->daycare, 0, sizeof(gSaveBlock1Ptr->daycare));
-    gSpecialVar_0x8000 = item0;
-    gSpecialVar_0x8001 = item1;
-    RUN_OVERWORLD_SCRIPT(
-        givemon SPECIES_BULBASAUR, 100, gender=MON_MALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8000;
-        givemon SPECIES_BULBASAUR, 100, gender=MON_FEMALE, hpIv=0, atkIv=0, defIv=0, speedIv=0, spAtkIv=0, spDefIv=0, item=VAR_0x8001;
-    );
-
-    u32 value = 31;
-    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP_IV + powerStat0, &value);
-    value = 30;
-    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_IV + powerStat1, &value);
-    gSpecialVar_0x8004 = 0;
-
-    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM + 1, &itemMulti);
-    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HELD_ITEM + 1, &itemMulti);
-
-    StoreSelectedPokemonInDaycare();
-    StoreSelectedPokemonInDaycare();
-
-    InheritIVs(&egg, &gSaveBlock1Ptr->daycare);
-    if (parent == 0)
-        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat0), 31);
-    else
-        EXPECT_EQ(GetMonData(&egg, MON_DATA_HP_IV + powerStat1), 30);
-}
-
 TEST("InheritPokeball doesn't do anything, all eggs are born in Pokeball (gen5-)")
 {
     SetConfig(CONFIG_BALL_INHERITANCE, GEN_5);
@@ -1562,7 +1513,7 @@ TEST("InheritIVs pick one parent at random to pass its power stat if two power i
 }
 
 // Two power items per Pokemon
-TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped 1/2 (Multi)")
+TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped 1/2 (Items)")
 {
     struct Pokemon egg;
     CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);
@@ -1612,7 +1563,7 @@ TEST("InheritIVs pick one parent at random to pass its power stat if two power i
 }
 
 // First slot empty, item in second slot
-TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped 2/2 (Multi)")
+TEST("InheritIVs pick one parent at random to pass its power stat if two power items are equipped 2/2 (Items)")
 {
     struct Pokemon egg;
     CreateMonWithIVs(&egg, SPECIES_BULBASAUR, 1, Random32(), OTID_STRUCT_PLAYER_ID, 0);

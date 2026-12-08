@@ -620,10 +620,7 @@ void InheritIVs(struct Pokemon *egg, struct DayCare *daycare)
     u32 powerItemCount = 0;
     u8 selectedIvs[5] = {0};
     u8 availableIVs[NUM_STATS];
-    u8 parentItemSlot[2];
-
-    for ( j = 0; j < MAX_MON_ITEMS; j++)
-        parentItemSlot[j] = MAX_MON_ITEMS;
+    u8 parentItemSlot[2] = {MAX_MON_ITEMS, MAX_MON_ITEMS};
 
     u32 randParents = RandomUniform(RNG_DAYCARE_PICK_IVS_PARENT, 0, 31); // 2^5 1 parent/bit for each selected stat, -1 because 0 is included
     u32 randIv = RandomUniform(RNG_DAYCARE_INHERITED_STATS, 0, 719); // 6! is the maximum number of stat combination, -1 because 0 is included

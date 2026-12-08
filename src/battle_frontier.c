@@ -339,7 +339,10 @@ void CreateFacilityMon(const struct TrainerMon *fmon, u16 level, u8 fixedIV, u32
     }
 
     SetMonData(dst, MON_DATA_FRIENDSHIP, &friendship);
-    SetMonData(dst, MON_DATA_HELD_ITEM, &fmon->heldItem);
+    for (j = 0; j < MAX_MON_ITEMS; j++)
+    {
+        SetMonData(dst, MON_DATA_HELD_ITEM + j, &fmon->heldItem);
+    }
 
     // try to set ability. Otherwise, random of non-hidden as per vanilla
     if (fmon->ability != ABILITY_NONE)

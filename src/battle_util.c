@@ -3388,34 +3388,49 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
          && shouldAbilityTrigger && TryRemoveScreens(battler))
             effect += CommonSwitchInAbilities(battler, ABILITY_SCREEN_CLEANER, traitCheck, BattleScript_ScreenCleanerActivates);
 
+        //Only one weather ability activates (Multi)
+        //Oricalcum Pulse > Drizzle > Drought > Snow Warning > Sand Stream
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DRIZZLE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_RAIN))
+            if (!SearchTraits(battlerTraits, ABILITY_ORICHALCUM_PULSE))
             {
-                PushTraitStack(battler, ABILITY_DRIZZLE);
-                effect++;
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+                if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_RAIN))
+                {
+                    PushTraitStack(battler, ABILITY_DRIZZLE);
+                    effect++;
+                }
             }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SAND_STREAM)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_SANDSTORM))
+            if (!SearchTraits(battlerTraits, ABILITY_ORICHALCUM_PULSE)
+             && !SearchTraits(battlerTraits, ABILITY_DRIZZLE)
+             && !SearchTraits(battlerTraits, ABILITY_DROUGHT)
+             && !SearchTraits(battlerTraits, ABILITY_SNOW_WARNING))
             {
-                PushTraitStack(battler, ABILITY_SAND_STREAM);
-                effect++;
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+                if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_SANDSTORM))
+                {
+                    PushTraitStack(battler, ABILITY_SAND_STREAM);
+                    effect++;
+                }
             }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DROUGHT)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_SUN))
+            if (!SearchTraits(battlerTraits, ABILITY_ORICHALCUM_PULSE)
+             && !SearchTraits(battlerTraits, ABILITY_DRIZZLE))
             {
-                PushTraitStack(battler, ABILITY_DROUGHT);
-                effect++;
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+                if (TryChangeWeatherWithAbility(battler, BATTLE_WEATHER_SUN))
+                {
+                    PushTraitStack(battler, ABILITY_DROUGHT);
+                    effect++;
+                }
             }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_ORICHALCUM_PULSE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
@@ -3431,19 +3446,29 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SNOW_WARNING)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if (TryChangeWeatherWithAbility(battler, GetConfig(B_SNOW_WARNING) >= GEN_9 ? BATTLE_WEATHER_SNOW : BATTLE_WEATHER_HAIL))
+            if (!SearchTraits(battlerTraits, ABILITY_ORICHALCUM_PULSE)
+             && !SearchTraits(battlerTraits, ABILITY_DRIZZLE)
+             && !SearchTraits(battlerTraits, ABILITY_DROUGHT))
             {
-                PushTraitStack(battler, ABILITY_SNOW_WARNING);
-                effect++;
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+                if (TryChangeWeatherWithAbility(battler, GetConfig(B_SNOW_WARNING) >= GEN_9 ? BATTLE_WEATHER_SNOW : BATTLE_WEATHER_HAIL))
+                {
+                    PushTraitStack(battler, ABILITY_SNOW_WARNING);
+                    effect++;
+                }
             }
         }
+        // Terrain Abilities do not stack (Multi)
+        // Hadron Engine > Electric Surge > Grassy Surge > Misty Surge > Psychic Surge
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_ELECTRIC_SURGE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if (TryChangeBattleTerrain(battler, B_TERRAIN_ELECTRIC, TRUE))
-                effect += CommonSwitchInAbilities(battler, ABILITY_ELECTRIC_SURGE, traitCheck, BattleScript_ElectricSurgeActivates);
+            if (!SearchTraits(battlerTraits, ABILITY_HADRON_ENGINE))
+            {
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+                if (TryChangeBattleTerrain(battler, B_TERRAIN_ELECTRIC, TRUE))
+                    effect += CommonSwitchInAbilities(battler, ABILITY_ELECTRIC_SURGE, traitCheck, BattleScript_ElectricSurgeActivates);
+            }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_HADRON_ENGINE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
@@ -3457,23 +3482,38 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_GRASSY_SURGE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
-            if(TryChangeBattleTerrain(battler, B_TERRAIN_GRASSY, TRUE))
-                effect += CommonSwitchInAbilities(battler, ABILITY_GRASSY_SURGE, traitCheck, BattleScript_GrassySurgeActivates);
+            if (!SearchTraits(battlerTraits, ABILITY_HADRON_ENGINE)
+             && !SearchTraits(battlerTraits, ABILITY_ELECTRIC_SURGE))
+            {
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+                if(TryChangeBattleTerrain(battler, B_TERRAIN_GRASSY, TRUE))
+                    effect += CommonSwitchInAbilities(battler, ABILITY_GRASSY_SURGE, traitCheck, BattleScript_GrassySurgeActivates);
+            }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_MISTY_SURGE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE; 
-            if(TryChangeBattleTerrain(battler, B_TERRAIN_MISTY, TRUE))
-                effect += CommonSwitchInAbilities(battler, ABILITY_MISTY_SURGE, traitCheck, BattleScript_MistySurgeActivates);
+            if (!SearchTraits(battlerTraits, ABILITY_HADRON_ENGINE)
+             && !SearchTraits(battlerTraits, ABILITY_ELECTRIC_SURGE)
+             && !SearchTraits(battlerTraits, ABILITY_GRASSY_SURGE))
+            {
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE; 
+                if(TryChangeBattleTerrain(battler, B_TERRAIN_MISTY, TRUE))
+                    effect += CommonSwitchInAbilities(battler, ABILITY_MISTY_SURGE, traitCheck, BattleScript_MistySurgeActivates);
+            }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_PSYCHIC_SURGE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && shouldAbilityTrigger)
         {
-            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE; 
-            if(TryChangeBattleTerrain(battler, B_TERRAIN_PSYCHIC, TRUE))
-                effect += CommonSwitchInAbilities(battler, ABILITY_PSYCHIC_SURGE, traitCheck, BattleScript_PsychicSurgeActivates);
+            if (!SearchTraits(battlerTraits, ABILITY_HADRON_ENGINE)
+             && !SearchTraits(battlerTraits, ABILITY_ELECTRIC_SURGE)
+             && !SearchTraits(battlerTraits, ABILITY_GRASSY_SURGE)
+             && !SearchTraits(battlerTraits, ABILITY_MISTY_SURGE))
+            {
+                gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE; 
+                if(TryChangeBattleTerrain(battler, B_TERRAIN_PSYCHIC, TRUE))
+                    effect += CommonSwitchInAbilities(battler, ABILITY_PSYCHIC_SURGE, traitCheck, BattleScript_PsychicSurgeActivates);
+            }
         }
 
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_CLOUD_NINE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
@@ -4751,16 +4791,20 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         if (SearchTraits(battlerTraits, ABILITY_MOXIE)
          && !NoAliveMonsForEitherParty())
         {
-            stat = STAT_ATK;
             numMonsFainted = NumFaintedBattlersByAttacker(battler);
 
-            if (numMonsFainted && CompareStat(battler, stat, MAX_STAT_STAGE, CMP_LESS_THAN))
+            if (numMonsFainted && CompareStat(battler, STAT_ATK, MAX_STAT_STAGE, CMP_LESS_THAN))
             {
                 gLastUsedAbility = ABILITY_MOXIE;
                 gEffectBattler = gBattlerAbility = battler;
-                SetStatChange(battler, stat, numMonsFainted);
                 PushTraitStack(battler, ABILITY_MOXIE);
-                BattleScriptCall(BattleScript_AbilityStatChange);
+                if (numMonsFainted == 1)
+                    BattleScriptCall(BattleScript_AbilityStatChangeATK);
+                else if (numMonsFainted == 2)
+                    BattleScriptCall(BattleScript_AbilityStatChangeATK2);
+                else
+                    BattleScriptCall(BattleScript_AbilityStatChangeATK3);
+
                 effect = TRUE;
             }
         }
@@ -4768,42 +4812,42 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         || SearchTraits(battlerTraits, ABILITY_AS_ONE_ICE_RIDER))
          && !NoAliveMonsForEitherParty())
         {
-            stat = STAT_ATK;
             numMonsFainted = NumFaintedBattlersByAttacker(battler);
 
-            if (numMonsFainted && CompareStat(battler, stat, MAX_STAT_STAGE, CMP_LESS_THAN))
+            if (numMonsFainted && CompareStat(battler, STAT_ATK, MAX_STAT_STAGE, CMP_LESS_THAN))
             {
                 gLastUsedAbility = ABILITY_CHILLING_NEIGH;
-                if (SearchTraits(battlerTraits, ABILITY_AS_ONE_ICE_RIDER))
-                    gBattleScripting.abilityPopupOverwrite = ABILITY_CHILLING_NEIGH;
 
                 gEffectBattler = gBattlerAbility = battler;
-                SetStatChange(battler, stat, numMonsFainted);
                 PushTraitStack(battler, ABILITY_CHILLING_NEIGH);
-                BattleScriptCall(BattleScript_AbilityStatChange);
+                    if (numMonsFainted == 1)
+                        BattleScriptCall(BattleScript_AbilityStatChangeATK);
+                    else if (numMonsFainted == 2)
+                        BattleScriptCall(BattleScript_AbilityStatChangeATK2);
+                    else
+                        BattleScriptCall(BattleScript_AbilityStatChangeATK3);
                 effect = TRUE;
             }
         }
-        if (SearchTraits(battlerTraits, ABILITY_GRIM_NEIGH)
+        if ((SearchTraits(battlerTraits, ABILITY_GRIM_NEIGH)
         || SearchTraits(battlerTraits, ABILITY_AS_ONE_SHADOW_RIDER))
+         && !NoAliveMonsForEitherParty())
         {
-            if (!NoAliveMonsForEitherParty())
+            numMonsFainted = NumFaintedBattlersByAttacker(battler);
+
+            if (numMonsFainted && CompareStat(battler, STAT_SPATK, MAX_STAT_STAGE, CMP_LESS_THAN))
             {
-                stat = STAT_SPATK;
-                numMonsFainted = NumFaintedBattlersByAttacker(battler);
+                gLastUsedAbility = ABILITY_GRIM_NEIGH;
 
-                if (numMonsFainted && CompareStat(battler, stat, MAX_STAT_STAGE, CMP_LESS_THAN))
-                {
-                    gLastUsedAbility = ABILITY_GRIM_NEIGH;
-                    if (SearchTraits(battlerTraits, ABILITY_AS_ONE_SHADOW_RIDER))
-                        gBattleScripting.abilityPopupOverwrite = ABILITY_GRIM_NEIGH;
-
-                    gEffectBattler = gBattlerAbility = battler;
-                    SetStatChange(battler, stat, numMonsFainted);
-                    PushTraitStack(battler, ABILITY_GRIM_NEIGH);
-                    BattleScriptCall(BattleScript_AbilityStatChange);
+                gEffectBattler = gBattlerAbility = battler;
+                PushTraitStack(battler, ABILITY_GRIM_NEIGH);
+                if (numMonsFainted == 1)
+                    BattleScriptCall(BattleScript_AbilityStatChangeSPATK);
+                else if (numMonsFainted == 2)
+                    BattleScriptCall(BattleScript_AbilityStatChangeSPATK2);
+                else
+                    BattleScriptCall(BattleScript_AbilityStatChangeSPATK3);
                     effect = TRUE;
-                }
             }
         }
         if (SearchTraits(battlerTraits, ABILITY_BEAST_BOOST)
@@ -10865,6 +10909,7 @@ bool32 CanMoveSkipAccuracyCalc(struct BattleCalcValues *cv, u32 weather, enum Re
 u32 GetTotalAccuracy(struct BattleCalcValues *cv, u32 weather)
 {
     s32 buff, accStage, evasionStage;
+    enum Item item;
 
     enum BattlerId battlerAtk = cv->battlerAtk;
     enum BattlerId battlerDef = cv->battlerDef;
@@ -10945,19 +10990,41 @@ u32 GetTotalAccuracy(struct BattleCalcValues *cv, u32 weather)
     if (MoveDecreasesAccIfUserNotSameType(cv->move) && !IS_BATTLER_OF_TYPE(battlerAtk, GetBattleMoveType(cv->move)))
         calc = (calc * 90) / 100;
 
+    bool32 hasWide = FALSE;
+    bool32 hasZoom = FALSE;
+    bool32 hasBright = FALSE;
+    u32 i;
+
     // Attacker's hold effect
-    if(BattlerHasHoldItemEffect(battlerAtk, HOLD_EFFECT_WIDE_LENS, TRUE))
-        calc = (calc * (100 + GetBattlerItemHoldEffectParam(battlerAtk, GetBattlerHoldItemWithEffect(battlerAtk, HOLD_EFFECT_WIDE_LENS, TRUE)))) / 100;
-    if(BattlerHasHoldItemEffect(battlerAtk, HOLD_EFFECT_ZOOM_LENS, TRUE)
-     && HasBattlerActedThisTurn(battlerDef) && !BattlerJustSwitchedIn(battlerDef))
+    for (i = 0; i < MAX_MON_ITEMS; i++)
     {
-        calc = (calc * (100 + GetBattlerItemHoldEffectParam(battlerAtk, GetBattlerHoldItemWithEffect(battlerAtk, HOLD_EFFECT_ZOOM_LENS, TRUE)))) / 100;
+        item = GetSlotHoldItem(battlerAtk, i, TRUE);
+        
+        if (GetBattlerItemHoldEffect(battlerAtk, item) == HOLD_EFFECT_WIDE_LENS && (!hasWide || GetConfig(B_ALLOW_HELD_DUPES)))
+        {
+            hasWide = TRUE;
+            calc = (calc * (100 + GetItemHoldEffectParam(item))) / 100;
+        }
+
+        if(GetBattlerItemHoldEffect(battlerAtk, item) == HOLD_EFFECT_ZOOM_LENS && (!hasZoom || GetConfig(B_ALLOW_HELD_DUPES))
+        && HasBattlerActedThisTurn(battlerDef) && !BattlerJustSwitchedIn(battlerDef))
+        {
+            hasZoom = TRUE;
+            calc = (calc * (100 + GetItemHoldEffectParam(item))) / 100;
+        }
     }
 
     // Target's hold effect
-    if(BattlerHasHoldItemEffect(battlerDef, HOLD_EFFECT_EVASION_UP, TRUE))
-        calc = (calc * (100 - GetBattlerItemHoldEffectParam(battlerDef, GetBattlerHoldItemWithEffect(battlerDef, HOLD_EFFECT_EVASION_UP, TRUE)))) / 100;
+    for (i = 0; i < MAX_MON_ITEMS; i++)
+    {
+        item = GetSlotHoldItem(battlerDef, i, TRUE);
 
+        if(GetBattlerItemHoldEffect(battlerDef, item) == HOLD_EFFECT_EVASION_UP && (!hasBright || GetConfig(B_ALLOW_HELD_DUPES)))
+        {
+            hasBright = TRUE;
+            calc = (calc * (100 - GetItemHoldEffectParam(item))) / 100;
+        }
+    }
 
     if (gBattleStruct->battlerState[battlerAtk].usedMicleBerry)
     {

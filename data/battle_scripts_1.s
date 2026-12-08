@@ -181,6 +181,18 @@ BattleScript_AbilityStatChangeATK::
 	trystatchanges BS_EFFECT_BATTLER, STAT_CHANGE_IGNORE_SELF
 	return
 
+BattleScript_AbilityStatChangeATK2::
+	call BattleScript_AbilityPopUp
+	setstatchangeability BS_EFFECT_BATTLER, STAT_ATK, 2, FALSE
+	trystatchanges BS_EFFECT_BATTLER, STAT_CHANGE_IGNORE_SELF
+	return
+
+BattleScript_AbilityStatChangeATK3::
+	call BattleScript_AbilityPopUp
+	setstatchangeability BS_EFFECT_BATTLER, STAT_ATK, 3, FALSE
+	trystatchanges BS_EFFECT_BATTLER, STAT_CHANGE_IGNORE_SELF
+	return
+
 BattleScript_AbilityStatChangeDEF::
 	call BattleScript_AbilityPopUp
 	setstatchangeability BS_EFFECT_BATTLER, STAT_DEF, 1, FALSE
@@ -196,6 +208,18 @@ BattleScript_AbilityStatChangeDEF2::
 BattleScript_AbilityStatChangeSPATK::
 	call BattleScript_AbilityPopUp
 	setstatchangeability BS_EFFECT_BATTLER, STAT_SPATK, 1, FALSE
+	trystatchanges BS_EFFECT_BATTLER, STAT_CHANGE_IGNORE_SELF
+	return
+
+BattleScript_AbilityStatChangeSPATK2::
+	call BattleScript_AbilityPopUp
+	setstatchangeability BS_EFFECT_BATTLER, STAT_SPATK, 2, FALSE
+	trystatchanges BS_EFFECT_BATTLER, STAT_CHANGE_IGNORE_SELF
+	return
+
+BattleScript_AbilityStatChangeSPATK3::
+	call BattleScript_AbilityPopUp
+	setstatchangeability BS_EFFECT_BATTLER, STAT_SPATK, 3, FALSE
 	trystatchanges BS_EFFECT_BATTLER, STAT_CHANGE_IGNORE_SELF
 	return
 

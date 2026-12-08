@@ -1910,7 +1910,7 @@ static void SetDomeData(void)
 
 static void InitDomeTrainers(void)
 {
-    int i, j, k;
+    int i, j, k, l, m;
     int monLevel;
     enum Species species[FRONTIER_PARTY_SIZE];
     int monTypesBits, monTypesCount;
@@ -1988,9 +1988,16 @@ static void InitDomeTrainers(void)
                     int alreadySelectedMonId = DOME_MONS[i][k];
                     if (alreadySelectedMonId == monId
                         || species[0] == gFacilityTrainerMons[monId].species
-                        || species[1] == gFacilityTrainerMons[monId].species
-                        || gFacilityTrainerMons[alreadySelectedMonId].heldItem == gFacilityTrainerMons[monId].heldItem)
+                        || species[1] == gFacilityTrainerMons[monId].species)
                         break;
+                    for (l = 0; l < MAX_MON_ITEMS; l++)
+                    {
+                        for (m = 0; m < MAX_MON_ITEMS; m++)
+                        { 
+                            if (gFacilityTrainerMons[alreadySelectedMonId].heldItem[l] == gFacilityTrainerMons[monId].heldItem[m])
+                                break;
+                        }
+                    }
                 }
             } while (k != j);
 
@@ -5699,7 +5706,7 @@ static void BufferLastDomeWinnerName(void)
 // For showing the previous tourney results before the player has entered a challenge
 static void InitRandomTourneyTreeResults(void)
 {
-    int i, j, k;
+    int i, j, k, l, m;
     int monLevel;
     enum Species species[FRONTIER_PARTY_SIZE];
     int monTypesBits;
@@ -5758,9 +5765,16 @@ static void InitRandomTourneyTreeResults(void)
                     int alreadySelectedMonId = DOME_MONS[i][k];
                     if (alreadySelectedMonId == monId
                         || species[0] == gFacilityTrainerMons[monId].species
-                        || species[1] == gFacilityTrainerMons[monId].species
-                        || gFacilityTrainerMons[alreadySelectedMonId].heldItem == gFacilityTrainerMons[monId].heldItem)
+                        || species[1] == gFacilityTrainerMons[monId].species)
                         break;
+                    for (l = 0; l < MAX_MON_ITEMS; l++)
+                    {
+                        for (m = 0; m < MAX_MON_ITEMS; m++)
+                        { 
+                            if (gFacilityTrainerMons[alreadySelectedMonId].heldItem[l] == gFacilityTrainerMons[monId].heldItem[m])
+                                break;
+                        }
+                    }
                 }
             } while (k != j);
 

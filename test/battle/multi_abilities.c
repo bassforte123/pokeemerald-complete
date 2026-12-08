@@ -1214,11 +1214,6 @@ SINGLE_BATTLE_TEST("Multi - ABILITYEFFECT_COLOR_CHANGE abilities do not conflict
     }
 }
 
-// Both blocks only activate one ability but might be possible to adjust them to activate multiple.
-TO_DO_BATTLE_TEST("Multi - ABILITYEFFECT_ON_WEATHER abilities do not conflict")
-TO_DO_BATTLE_TEST("Multi - ABILITYEFFECT_ON_TERRAIN abilities do not conflict")
-
-// Per the above, exception made for Protosynthesis since the rest of the weather abilities are transformations.
 SINGLE_BATTLE_TEST("Multi - Protosynthesis doe not conflict with other weather abilities")
 {
     GIVEN {
@@ -1236,6 +1231,204 @@ SINGLE_BATTLE_TEST("Multi - Protosynthesis doe not conflict with other weather a
     }
 }
 
+SINGLE_BATTLE_TEST("Multi - Weather abilities don't stack and don't retrigger Forecast")
+{
+    //Only one weather ability activates
+    //Oricalcum Pulse > Drizzle > Drought > Snow Warning > Sand Stream
+    enum Ability ability1, ability2, ability3, test;
+    PARAMETRIZE { ability1 = ABILITY_ORICHALCUM_PULSE; ability2 = ABILITY_DRIZZLE; ability3 = ABILITY_DROUGHT; test = 1; }
+    PARAMETRIZE { ability1 = ABILITY_DRIZZLE; ability2 = ABILITY_DROUGHT; ability3 = ABILITY_SNOW_WARNING; test = 2; }
+    PARAMETRIZE { ability1 = ABILITY_DROUGHT; ability2 = ABILITY_SNOW_WARNING; ability3 = ABILITY_SAND_RUSH; test = 3; }
+    PARAMETRIZE { ability1 = ABILITY_SAND_RUSH; ability2 = ABILITY_SNOW_WARNING; ability3 = ABILITY_ORICHALCUM_PULSE; test = 4; }
+
+    GIVEN {
+        PLAYER(SPECIES_CASTFORM) { Ability(ABILITY_FORECAST); Innates(ability1, ability2, ability3); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN { 
+        TURN { }
+    } SCENE {
+        if (test == 1) {
+            ABILITY_POPUP(player, ABILITY_ORICHALCUM_PULSE);
+            ABILITY_POPUP(player, ABILITY_FORECAST);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_DRIZZLE);
+                ABILITY_POPUP(player, ABILITY_DROUGHT);
+                ABILITY_POPUP(player, ABILITY_FORECAST);
+            }
+        }
+        if (test == 2) {
+            ABILITY_POPUP(player, ABILITY_DRIZZLE);
+            ABILITY_POPUP(player, ABILITY_FORECAST);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_DROUGHT);
+                ABILITY_POPUP(player, ABILITY_SNOW_WARNING);
+                ABILITY_POPUP(player, ABILITY_FORECAST);
+            }
+        }
+        if (test == 3) {
+            ABILITY_POPUP(player, ABILITY_DROUGHT);
+            ABILITY_POPUP(player, ABILITY_FORECAST);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_SNOW_WARNING);
+                ABILITY_POPUP(player, ABILITY_SAND_RUSH);
+                ABILITY_POPUP(player, ABILITY_FORECAST);
+            }
+        }
+        if (test == 4) {
+            ABILITY_POPUP(player, ABILITY_ORICHALCUM_PULSE);
+            ABILITY_POPUP(player, ABILITY_FORECAST);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_SNOW_WARNING);
+                ABILITY_POPUP(player, ABILITY_SAND_RUSH);
+                ABILITY_POPUP(player, ABILITY_FORECAST);
+            }
+        }
+    }
+}
+
+
+SINGLE_BATTLE_TEST("Multi - Terrain abilities don't stack")
+{
+    // Terrain Abilities do not stack (Multi
+    // Hadron Engine > Electric Surge > Grassy Surge > Misty Surge > Psychic Surge
+    enum Ability ability1, ability2, ability3, ability4, test;
+    PARAMETRIZE { ability1 = ABILITY_HADRON_ENGINE; ability2 = ABILITY_ELECTRIC_SURGE; ability3 = ABILITY_GRASSY_SURGE; ability4 = ABILITY_MISTY_SURGE; test = 1; }
+    PARAMETRIZE { ability1 = ABILITY_ELECTRIC_SURGE; ability2 = ABILITY_GRASSY_SURGE; ability3 = ABILITY_MISTY_SURGE; ability4 = ABILITY_PSYCHIC_SURGE; test = 2; }
+    PARAMETRIZE { ability1 = ABILITY_MISTY_SURGE; ability2 = ABILITY_PSYCHIC_SURGE; ability3 = ABILITY_NONE; ability4 = ABILITY_NONE; test = 3; }
+    PARAMETRIZE { ability1 = ABILITY_MISTY_SURGE; ability2 = ABILITY_GRASSY_SURGE; ability3 = ABILITY_PSYCHIC_SURGE; ability4 = ABILITY_ELECTRIC_SURGE; test = 4; }
+
+    GIVEN {
+        PLAYER(SPECIES_MIRAIDON) { Ability(ability1); Innates(ability2, ability3, ability4); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN { 
+        TURN { }
+    } SCENE {
+        if (test == 1) {
+            ABILITY_POPUP(player, ABILITY_HADRON_ENGINE);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_ELECTRIC_SURGE);
+                ABILITY_POPUP(player, ABILITY_GRASSY_SURGE);
+                ABILITY_POPUP(player, ABILITY_MISTY_SURGE);
+                ABILITY_POPUP(player, ABILITY_PSYCHIC_SURGE);
+            }
+        }
+        if (test == 2) {
+            ABILITY_POPUP(player, ABILITY_ELECTRIC_SURGE);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_GRASSY_SURGE);
+                ABILITY_POPUP(player, ABILITY_MISTY_SURGE);
+                ABILITY_POPUP(player, ABILITY_PSYCHIC_SURGE);
+            }
+        }
+        if (test == 3) {
+            ABILITY_POPUP(player, ABILITY_MISTY_SURGE);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_PSYCHIC_SURGE);
+            }
+        }
+        if (test == 4) {
+            ABILITY_POPUP(player, ABILITY_ELECTRIC_SURGE);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_GRASSY_SURGE);
+                ABILITY_POPUP(player, ABILITY_MISTY_SURGE);
+                ABILITY_POPUP(player, ABILITY_PSYCHIC_SURGE);
+            }
+        }
+    }
+}
+
+SINGLE_BATTLE_TEST("Multi - Moxie type abilities stack")
+{
+    GIVEN {
+        PLAYER(SPECIES_MIGHTYENA) { Ability(ABILITY_MOXIE); Innates(ABILITY_EELEVATE, ABILITY_AS_ONE_SHADOW_RIDER, ABILITY_BATTLE_BOND); Defense(255); Speed(250);}
+        OPPONENT(SPECIES_WOBBUFFET) { HP(1); Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); SEND_OUT(opponent, 1); }
+    } SCENE {
+        ABILITY_POPUP(player, ABILITY_AS_ONE_SHADOW_RIDER);
+        ABILITY_POPUP(player, ABILITY_UNNERVE);
+        ABILITY_POPUP(player, ABILITY_BATTLE_BOND);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
+        ABILITY_POPUP(player, ABILITY_EELEVATE);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
+        ABILITY_POPUP(player, ABILITY_GRIM_NEIGH);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
+        ABILITY_POPUP(player, ABILITY_MOXIE);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
+    } THEN {
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + 1); //Battle Bond
+        EXPECT_EQ(player->statStages[STAT_DEF], DEFAULT_STAT_STAGE + 1); //Eelevate
+        EXPECT_EQ(player->statStages[STAT_SPATK], DEFAULT_STAT_STAGE + 2); //Grim Neigh + Battle Bond
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 2); //Moxie + Battle Bond
+    }
+}
+
+SINGLE_BATTLE_TEST("Multi - Beast Boost and Eelevate stack")
+{
+    u8 stats[] = {1, 1, 1, 1, 1};
+    PARAMETRIZE { stats[0] = 255; }
+    PARAMETRIZE { stats[1] = 255; }
+    PARAMETRIZE { stats[2] = 255; }
+    PARAMETRIZE { stats[3] = 255; }
+    PARAMETRIZE { stats[4] = 255; }
+    GIVEN {
+        PLAYER(SPECIES_NIHILEGO) { Ability(ABILITY_BEAST_BOOST); Innates(ABILITY_EELEVATE); Attack(stats[0]); Defense(stats[1]); SpAttack(stats[2]); SpDefense(stats[3]); Speed(stats[4]); }
+        OPPONENT(SPECIES_WOBBUFFET) { HP(1); Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); SEND_OUT(opponent, 1); }
+    } SCENE {
+        ABILITY_POPUP(player, ABILITY_BEAST_BOOST);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
+    } THEN {
+        enum Stat expectedStat = STAT_ATK;
+
+        switch (i) {
+        case 1:
+            expectedStat = STAT_DEF;
+            break;
+        case 2:
+            expectedStat = STAT_SPATK;
+            break;
+        case 3:
+            expectedStat = STAT_SPDEF;
+            break;
+        case 4:
+            expectedStat = STAT_SPEED;
+            break;
+        }
+
+        EXPECT_EQ(player->statStages[expectedStat], DEFAULT_STAT_STAGE + 2);
+    }
+}
+
+SINGLE_BATTLE_TEST("Multi - Eelevate takes priority over Levitate")
+{
+
+    enum Ability ability1, ability2;
+    PARAMETRIZE { ability1 = ABILITY_NONE; ability2 = ABILITY_LEVITATE; }
+    PARAMETRIZE { ability1 = ABILITY_EELEVATE; ability2 = ABILITY_NONE; }
+    PARAMETRIZE { ability1 = ABILITY_EELEVATE; ability2 = ABILITY_LEVITATE; }
+
+    GIVEN {
+        ASSUME(GetMoveType(MOVE_EARTHQUAKE) == TYPE_GROUND);
+        PLAYER(SPECIES_FLYGON) { Ability(ability1); Innates(ability2); }
+        OPPONENT(SPECIES_EXCADRILL) { }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_EARTHQUAKE); }
+    } SCENE {
+        if (ability1 == ABILITY_EELEVATE) {
+            ABILITY_POPUP(player, ABILITY_EELEVATE);
+            NONE_OF {
+                ABILITY_POPUP(player, ABILITY_LEVITATE);
+            }
+        } else if (ability2 == ABILITY_LEVITATE){
+            ABILITY_POPUP(player, ABILITY_LEVITATE);
+        }
+        MESSAGE("It doesn't affect Flygon…");
+    }
+}
 #endif
 
 #if MAX_MON_ITEMS > 1

@@ -1169,7 +1169,7 @@ static void GetRecordMixFriendMultiPartnerParty(u16 trainerId)
 
 static void LoadMultiPartnerCandidatesData(void)
 {
-    s32 i, j, k;
+    s32 i, j, k, l;
     u32 spArray[5];
     s32 r10;
     u16 trainerId;
@@ -1215,8 +1215,10 @@ static void LoadMultiPartnerCandidatesData(void)
             while (1)
             {
                 monId = GetRandomFrontierMonFromSet(trainerId);
-                if (j % 2 != 0 && gFacilityTrainerMons[gSaveBlock2Ptr->frontier.trainerIds[r10 - 1]].heldItem == gFacilityTrainerMons[monId].heldItem)
-                    continue;
+
+                for (l = 0; l < MAX_MON_ITEMS; l++)
+                    if (j % 2 != 0 && gFacilityTrainerMons[gSaveBlock2Ptr->frontier.trainerIds[r10 - 1]].heldItem[l] == gFacilityTrainerMons[monId].heldItem[l])
+                        continue;
 
                 for (k = 8; k < r10; k++)
                 {

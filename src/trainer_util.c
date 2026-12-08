@@ -150,7 +150,8 @@ void GenerateMonFromTrainerMon(struct Pokemon *mon, const struct TrainerMon *tra
 
     SetMonData(mon, MON_DATA_IVS, &trainerMon->iv);
     CustomTrainerPartyAssignMoves(mon, trainerMon);
-    SetMonData(mon, MON_DATA_HELD_ITEM, &trainerMon->heldItem);
+    for (u32 i = 0; i < MAX_MON_ITEMS; i++)
+        SetMonData(mon, MON_DATA_HELD_ITEM + i, &trainerMon->heldItem[i]);
 
     bool32 abilitySet = FALSE;
     if (trainerMon->ability)

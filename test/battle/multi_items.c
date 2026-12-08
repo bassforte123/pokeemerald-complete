@@ -1200,5 +1200,28 @@ WILD_BATTLE_TEST("Multi - Power Weight effect stacks with Macho Brace")
     }
 }
 
-#endif
+SINGLE_BATTLE_TEST("Multi - Zoom Lens accuracy boost stacks when dupes enabled")
+{
 
+    bool16 dupe = FALSE;
+
+    PARAMETRIZE {dupe = FALSE; } // Single Zoom Lens 1.2x accuracy
+    PARAMETRIZE {dupe = TRUE; } // Two Zoomn Lens 1.44x accuracy
+
+    if (!dupe)
+        PASSES_RANDOMLY(55 * (100 + gItemsInfo[ITEM_ZOOM_LENS].holdEffectParam) / 100, 100, RNG_ACCURACY);
+    else
+        PASSES_RANDOMLY(55 * (100 + gItemsInfo[ITEM_ZOOM_LENS].holdEffectParam) / 100 * (100 + gItemsInfo[ITEM_ZOOM_LENS].holdEffectParam) / 100, 100, RNG_ACCURACY);
+    GIVEN {
+        WITH_CONFIG(B_ALLOW_HELD_DUPES, dupe);
+        ASSUME(GetMovePriority(MOVE_QUICK_ATTACK) > GetMovePriority(MOVE_SING));
+        PLAYER(SPECIES_WOBBUFFET) { Items(ITEM_ZOOM_LENS, ITEM_ZOOM_LENS); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_QUICK_ATTACK); MOVE(player, MOVE_SING); }
+    } SCENE {
+        STATUS_ICON(opponent, sleep: TRUE);
+    }
+}
+
+#endif
