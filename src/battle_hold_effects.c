@@ -1110,7 +1110,6 @@ static enum ItemEffect TrySetMicleBerry(enum BattlerId battler, enum Item itemId
 
 enum ItemEffect ItemBattleEffects(enum BattlerId itemBattler, enum BattlerId secondaryBattler, ActivationTiming timing)
 {
-    DebugPrintf("BattlerITem[%d] %S, %S", itemBattler, GetItemName(gBattleMons[itemBattler].items[0]), GetItemName(gBattleMons[itemBattler].items[1]) );
     enum ItemEffect effect = ITEM_NO_EFFECT;
     enum HoldEffect holdEffect;
     enum Item item;
