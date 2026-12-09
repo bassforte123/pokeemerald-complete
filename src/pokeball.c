@@ -787,7 +787,7 @@ static void Task_PlayCryWhenReleasedFromBall(u8 taskId)
             break;
         }
         gTasks[taskId].tCryTaskState++;
-        // fall through
+        [[fallthrough]];
     case 31:
         if (!IsCryPlayingOrClearCrySongs())
         {
@@ -841,7 +841,7 @@ static void SpriteCB_ReleaseMonFromBall(struct Sprite *sprite)
         if ((battler == GetBattlerAtPosition(B_POSITION_PLAYER_LEFT) || battler == GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT))
          && IsDoubleBattle() && gBattleSpritesDataPtr->animationData->introAnimActive)
         {
-            if (gBattleTypeFlags & BATTLE_TYPE_MULTI && gBattleTypeFlags & BATTLE_TYPE_LINK)
+            if (HasAllBattleFlags(BATTLE_TYPE_MULTI | BATTLE_TYPE_LINK))
             {
                 if (IsBGMPlaying())
                     m4aMPlayStop(&gMPlayInfo_BGM);
@@ -1317,12 +1317,6 @@ static void SpriteCB_TradePokeballEnd(struct Sprite *sprite)
 #undef sFadePalsHi
 #undef sTimer
 
-// Unreferenced here and in RS, but used in FRLG, possibly by mistake.
-static void UNUSED DestroySpriteAndFreeResources_Ball(struct Sprite *sprite)
-{
-    DestroySpriteAndFreeResources(sprite);
-}
-
 #define sSpeedX data[0]
 #define sSpeedY data[1]
 
@@ -1438,7 +1432,7 @@ static enum PokeBall GetBattlerPokeballItemId(enum BattlerId battler)
     return GetMonData(mon, MON_DATA_POKEBALL);
 }
 
-enum PokeBall ItemIdToBallId(u32 ballItem)
+enum PokeBall ItemIdToBallId(enum Item ballItem)
 {
     enum PokeBall secondaryId = GetItemSecondaryId(ballItem);
 
