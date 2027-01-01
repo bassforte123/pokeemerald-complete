@@ -56,6 +56,7 @@ enum PokemonSummarySkillsMode
     SUMMARY_SKILLS_MODE_IVS,
     SUMMARY_SKILLS_MODE_EVS,
 };
+
 #define MOVE_SELECTOR_SPRITES_COUNT 10
 #define TYPE_ICON_SPRITE_COUNT (MAX_MON_MOVES + 1)
 enum
@@ -64,8 +65,9 @@ enum
     SPRITE_ARR_ID_BALL,
     SPRITE_ARR_ID_STATUS,
     SPRITE_ARR_ID_TERATYPE,
-    SPRITE_ARR_ID_TYPE, // 2 for mon types, 5 for move types(4 moves and 1 to learn), used interchangeably, because mon types and move types aren't shown on the same screen
-    SPRITE_ARR_ID_MOVE_SELECTOR1 = SPRITE_ARR_ID_TYPE + TYPE_ICON_SPRITE_COUNT, // 10 sprites that make up the selector
+    SPRITE_ARR_ID_TYPE, // 5 for move types(4 moves and 1 to learn)
+    SPRITE_ARR_ID_MON_TYPE = SPRITE_ARR_ID_TYPE + TYPE_ICON_SPRITE_COUNT, // 2 for mon types, separated out to use a different priority (Long Ability Descriptions) 
+    SPRITE_ARR_ID_MOVE_SELECTOR1 = SPRITE_ARR_ID_MON_TYPE + 2, // 10 sprites that make up the selector
     SPRITE_ARR_ID_MOVE_SELECTOR2 = SPRITE_ARR_ID_MOVE_SELECTOR1 + MOVE_SELECTOR_SPRITES_COUNT,
     SPRITE_ARR_ID_COUNT = SPRITE_ARR_ID_MOVE_SELECTOR2 + MOVE_SELECTOR_SPRITES_COUNT
 };

@@ -156,9 +156,23 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
             "Blocks Attract and Taunt."),
         #else
             "Prevents attraction."),
-        .longDescription = COMPOUND_STRING("Not affected by Taunt,\n"
-                                           "Infatuation, or\n"
-                                           "Intimidate."),
+        #endif
+
+        #if B_OBLIVIOUS_TAUNT >= GEN_6 && B_UPDATED_INTIMIDATE >= GEN_8
+        .longDescription = COMPOUND_STRING("Not affected by\n"
+                                           "Infatuation, Taunt,\n"
+                                           "or Intimidate."),
+        #elif B_OBLIVIOUS_TAUNT >= GEN_6
+        .longDescription = COMPOUND_STRING("Not affected by\n"
+                                           "Infatuation or\n"
+                                           "Taunt."),
+        #elif B_UPDATED_INTIMIDATE >= GEN_8
+        .longDescription = COMPOUND_STRING("Not affected by\n"
+                                           "Infatuation or\n"
+                                           "Imtimidate."),
+        #else
+        .longDescription = COMPOUND_STRING("Not affected by\n"
+                                           "Infatuation."),
         #endif
         .aiRating = 2,
         .breakable = TRUE,
@@ -534,7 +548,7 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .description = COMPOUND_STRING("Prevents flinching."),
         .longDescription = COMPOUND_STRING("The Pokémon never\n"
                                            #if B_UPDATED_INTIMIDATE < GEN_8
-                                           "flinches when attacked.),"
+                                           "flinches when attacked."),
                                            #else
                                            "flinches when attacked\n"
                                            "and is unaffected by\n"
@@ -1686,7 +1700,7 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
                                            "this ability and Boosts\n"
                                            "the Attack and Sp. Def\n"
                                            "stats of the Pokémon and\n"
-                                           "its allies."),
+                                           "its allies by 50%."),
         .aiRating = 4,
         .cantBeCopied = TRUE,
         .cantBeTraced = B_UPDATED_ABILITY_DATA >= GEN_5,
@@ -2088,7 +2102,8 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .longDescription = COMPOUND_STRING("When the Pokémon knocks\n"
                                            "out a target, it shows\n"
                                            "moxie, which boosts\n"
-                                           "its Attack stat."),
+                                           "its Attack stat by\n"
+                                           "one stage."),
         .aiRating = 7,
     },
 
@@ -3288,7 +3303,7 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .name = _("Steam Engine"),
         .description = COMPOUND_STRING("Fire & Water hits up Speed."),
         .longDescription = COMPOUND_STRING("Boosts the Speed stat\n"
-                                           "drastically when the\n"
+                                           "by six stages when the\n"
                                            "Pokémon is hit by a\n"
                                            "Fire- or Water-type\n"
                                            "move."),
@@ -3300,10 +3315,11 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .name = _("Punk Rock"),
         .description = COMPOUND_STRING("Boosts and resists sound."),
         .longDescription = COMPOUND_STRING("Boosts the power of\n"
-                                           "sound-based moves. The\n"
-                                           "Pokémon also takes half\n"
-                                           "the damage from these\n"
-                                           "kinds of moves. "),
+                                           "sound-based moves by\n"
+                                           "30%. The Pokémon also\n"
+                                           "takes half the damage\n"
+                                           "from these kinds of\n"
+                                           "moves."),
         .aiRating = 2,
         .breakable = TRUE,
     },

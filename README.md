@@ -1,5 +1,9 @@
 # About `Long Ability Descriptions`
 
+(v1.18.0)
+Updated to Expansion v1.18.0.
+Library updated for new abilities and improving some of the old ability texts, particularly ones without clear stat boost amounts labled.
+
 (v1.15.1)
 This branch adds a new window to the Pokemon Summary Screen that allows more space to write ability descriptions:
 <img width="477" height="317" alt="image" src="https://github.com/user-attachments/assets/68326b68-7c5b-499b-a797-b0276e4fbd2d" />
